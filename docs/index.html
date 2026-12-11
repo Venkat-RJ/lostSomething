@@ -195,11 +195,11 @@
   <section id="tools">
     <div class="wrap">
       <p class="eyebrow">More tools</p>
-      <h2>For when the meter alone is not enough.</h2>
+      <h2>More ways to close in.</h2>
       <div class="tools" style="margin-top: 26px">
         <div class="tool"><img src="house-map.webp" width="2560" height="1600" loading="lazy" alt="A floor plan with four numbered readings and a glow over the living room"><h3>House map</h3><p>Draw your rooms, then click where you are standing in four to six spots. It shades the most likely place.</p></div>
         <div class="tool"><img src="radar.webp" width="2560" height="1600" loading="lazy" alt="The radar view: twelve contacts around the centre, one tracker flagged as possibly following"><h3>Radar</h3><p>Every device in range at once, with a symbol per type. It also flags a tracker tag that has stayed near you for more than ten minutes.</p></div>
-        <div class="tool"><img src="calibrate.webp" width="2560" height="1600" loading="lazy" alt="The calibration screen: a drawing of a laptop and a device one metre apart"><h3>Calibrate</h3><p>With a twin: measure it at 1 m and at 3 m, and distances for that model become real metres instead of a rough guess.</p></div>
+        <div class="tool"><img src="calibrate.webp" width="2560" height="1600" loading="lazy" alt="The calibration screen: a drawing of a laptop and a device one metre apart"><h3>Calibrate</h3><p>With a twin: measure it at 1 m and at 3 m, and distances for that model become real metres.</p></div>
         <div class="tool text"><h3>Which way?</h3><p>Hold the open laptop against your chest and turn on the spot in eight steps. Your body blocks Bluetooth from behind, so the signal peaks when you face the device. It is the trick amateur-radio fox hunters use.</p></div>
       </div>
     </div>
@@ -207,20 +207,16 @@
 
   <section id="privacy">
     <div class="wrap">
-      <p class="eyebrow">Honest by design</p>
-      <h2>What stays private, and what it cannot do.</h2>
+      <p class="eyebrow">Private by design</p>
+      <h2>Your scan never leaves your Mac.</h2>
       <div class="lists" style="margin-top: 22px">
-        <ul aria-label="Privacy">
+        <ul>
           <li><b>Local only.</b> The server listens on 127.0.0.1, so it is reachable from this computer and nowhere else.</li>
           <li><b>No account, nothing uploaded.</b> The page loads no fonts, scripts or images from the internet.</li>
+        </ul>
+        <ul>
           <li><b>Other websites cannot read your scan.</b> Requests are refused unless they come from the page itself.</li>
           <li><b>Nothing is written to disk by the server.</b> Calibration and your floor plan stay in your browser.</li>
-        </ul>
-        <ul aria-label="Limits">
-          <li><b>Distance is an estimate.</b> Walls, bodies and furniture change it. Treat "3 m" as "somewhere between 2 and 5 m".</li>
-          <li><b>One antenna cannot tell direction.</b> Use "Which way?" or simply walk and watch the meter.</li>
-          <li><b>A device must be broadcasting.</b> A flat battery or a device that is switched off cannot be found.</li>
-          <li><b>Apple devices:</b> try the Find My app first. It can make them play a sound.</li>
         </ul>
       </div>
     </div>
@@ -240,7 +236,7 @@
         <ul>
           <li><b>You need</b> Python 3.9 or newer and a computer with Bluetooth. <a href="https://docs.astral.sh/uv/">uv</a> installs the two dependencies for you; plain pip works too.</li>
           <li><b>macOS asks for permission the first time.</b> Allow Bluetooth for your terminal app in System Settings, then run it again.</li>
-          <li><b>Built and used on macOS with Chrome.</b> Linux, Windows, Safari and Firefox have not been tested yet; reports are welcome.</li>
+          <li><b>Nothing else to buy or install.</b> It uses the Bluetooth radio already in your Mac.</li>
         </ul>
       </div>
       <div class="row" style="margin-top: 30px">
@@ -254,7 +250,7 @@
 <footer>
   <div class="wrap">
     <p>This is for finding your own things. Do not use it to follow or locate people.</p>
-    <p><a href="https://github.com/Venkat-RJ/lostSomething/blob/main/LICENSE">MIT licence</a> · <a href="https://github.com/Venkat-RJ/lostSomething">Source on GitHub</a> · The film's narration is a synthetic voice.</p>
+    <p><a href="https://github.com/Venkat-RJ/lostSomething/blob/main/LICENSE">MIT licence</a> · <a href="https://github.com/Venkat-RJ/lostSomething">Source on GitHub</a></p>
   </div>
 </footer>
 

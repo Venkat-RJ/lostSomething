@@ -235,7 +235,6 @@ This is for finding your own things. Do not use it to follow or locate people.
 - The icons, illustrations and dot-matrix font were drawn for this project.
 - The film uses stock footage from Pexels and music from Mixkit; sources are
   listed in `film/assets/stock/CREDITS.md` and `film/assets/bgm/CREDITS.md`.
-  Its narration is a synthetic voice, generated on the author's Mac.
 
 ## Licence
 
