@@ -15,6 +15,7 @@
 
 <p align="center">
   <a href="https://venkat-rj.github.io/lostSomething/"><b>Website</b></a> ·
+  <a href="https://x.com/venkatGoku/status/2131442191000342891">Launch thread</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-finds-things">How it works</a> ·
   <a href="#more-tools">Tools</a> ·
