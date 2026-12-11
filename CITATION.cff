@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use lostSomething or the ideas in it, please cite it as below."
+type: software
+title: "lostSomething"
+abstract: "Locate any Bluetooth-enabled device with your Mac. lostSomething makes a silent Bluetooth Low Energy device reveal itself, estimates how far away it is from signal strength, finds direction with a single antenna and guides you to it, using only the radio already in a laptop."
+authors:
+  - family-names: "Jambula"
+    given-names: "Venkateshwar Reddy"
+repository-code: "https://github.com/Venkat-RJ/lostSomething"
+url: "https://venkat-rj.github.io/lostSomething/"
+license: MIT
+date-released: "2026-12-11"
+keywords:
+  - bluetooth
+  - bluetooth-low-energy
+  - rssi
+  - direction-finding
+  - macos
+preferred-citation:
+  type: generic
+  title: "lostSomething: a Bluetooth direction finder built from the radio in a laptop"
+  authors:
+    - family-names: "Jambula"
+      given-names: "Venkateshwar Reddy"
+  year: 2026
+  month: 12
+  url: "https://venkat-rj.github.io/writing/lostsomething/"
+  notes: "Engineering note"
