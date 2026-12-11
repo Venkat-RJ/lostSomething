@@ -1,0 +1,255 @@
+{
+ "total": 67.85,
+ "lines": [
+  {
+   "id": "l1",
+   "start": 0.3,
+   "dur": 2.26,
+   "gap": 0.65,
+   "path": "assets/voice/l1.wav"
+  },
+  {
+   "id": "l2",
+   "start": 3.208,
+   "dur": 1.62,
+   "gap": 0.58,
+   "path": "assets/voice/l2.wav"
+  },
+  {
+   "id": "l3",
+   "start": 5.406,
+   "dur": 4.33,
+   "gap": 0.65,
+   "path": "assets/voice/l3.wav"
+  },
+  {
+   "id": "l4",
+   "start": 10.384,
+   "dur": 0.81,
+   "gap": 0.86,
+   "path": "assets/voice/l4.wav"
+  },
+  {
+   "id": "l5",
+   "start": 12.051,
+   "dur": 1.68,
+   "gap": 0.59,
+   "path": "assets/voice/l5.wav"
+  },
+  {
+   "id": "l6",
+   "start": 14.324,
+   "dur": 5.68,
+   "gap": 0.72,
+   "path": "assets/voice/l6.wav"
+  },
+  {
+   "id": "l7",
+   "start": 20.723,
+   "dur": 2.3,
+   "gap": 0.93,
+   "path": "assets/voice/l7.wav"
+  },
+  {
+   "id": "l8",
+   "start": 23.952,
+   "dur": 4.71,
+   "gap": 0.42,
+   "path": "assets/voice/l8.wav"
+  },
+  {
+   "id": "l9",
+   "start": 29.079,
+   "dur": 5.63,
+   "gap": 0.42,
+   "path": "assets/voice/l9.wav"
+  },
+  {
+   "id": "l10",
+   "start": 35.126,
+   "dur": 4.23,
+   "gap": 0.46,
+   "path": "assets/voice/l10.wav"
+  },
+  {
+   "id": "l11",
+   "start": 39.819,
+   "dur": 0.78,
+   "gap": 0.37,
+   "path": "assets/voice/l11.wav"
+  },
+  {
+   "id": "l12",
+   "start": 40.966,
+   "dur": 2.1,
+   "gap": 0.39,
+   "path": "assets/voice/l12.wav"
+  },
+  {
+   "id": "l13",
+   "start": 43.453,
+   "dur": 8.12,
+   "gap": 0.37,
+   "path": "assets/voice/l13.wav"
+  },
+  {
+   "id": "l14",
+   "start": 51.94,
+   "dur": 3.36,
+   "gap": 0.39,
+   "path": "assets/voice/l14.wav"
+  },
+  {
+   "id": "l15",
+   "start": 55.687,
+   "dur": 9.04,
+   "gap": 0.3,
+   "path": "assets/voice/l15.wav"
+  }
+ ],
+ "videos": [
+  {
+   "id": "v01-wrist",
+   "start": 0.0,
+   "dur": 3.21,
+   "ms": 0.4,
+   "rate": 1.0
+  },
+  {
+   "id": "v02-cushion",
+   "start": 3.21,
+   "dur": 2.2,
+   "ms": 0.3,
+   "rate": 1.0
+  },
+  {
+   "id": "v03-couch",
+   "start": 5.41,
+   "dur": 1.1,
+   "ms": 0.3,
+   "rate": 1.0
+  },
+  {
+   "id": "v04-wardrobe",
+   "start": 6.51,
+   "dur": 1.04,
+   "ms": 1.0,
+   "rate": 1.0
+  },
+  {
+   "id": "v05-bag",
+   "start": 7.55,
+   "dur": 2.84,
+   "ms": 0.5,
+   "rate": 1.0
+  },
+  {
+   "id": "v06-defeated",
+   "start": 10.38,
+   "dur": 1.67,
+   "ms": 0.9,
+   "rate": 1.0
+  },
+  {
+   "id": "v07-defeated",
+   "start": 12.05,
+   "dur": 2.27,
+   "ms": 4.3,
+   "rate": 1.0
+  },
+  {
+   "id": "v08-torch",
+   "start": 14.32,
+   "dur": 6.4,
+   "ms": 0.2,
+   "rate": 1.0
+  },
+  {
+   "id": "v09-laptop",
+   "start": 20.72,
+   "dur": 3.23,
+   "ms": 1.0,
+   "rate": 1.0
+  },
+  {
+   "id": "v10-landing",
+   "start": 23.95,
+   "dur": 5.13,
+   "ms": 0.0,
+   "rate": 0.51
+  },
+  {
+   "id": "v11-wake",
+   "start": 29.08,
+   "dur": 3.34,
+   "ms": 0.6,
+   "rate": 1.0
+  },
+  {
+   "id": "v12-listen",
+   "start": 32.42,
+   "dur": 2.71,
+   "ms": 2.95,
+   "rate": 1.0
+  },
+  {
+   "id": "v13-hunt",
+   "start": 35.13,
+   "dur": 4.69,
+   "ms": 0.0,
+   "rate": 2.05
+  },
+  {
+   "id": "v14-found",
+   "start": 39.82,
+   "dur": 3.63,
+   "ms": 0.0,
+   "rate": 1.29
+  },
+  {
+   "id": "v15-drawer",
+   "start": 43.45,
+   "dur": 2.78,
+   "ms": 0.2,
+   "rate": 1.0
+  },
+  {
+   "id": "v16-phone",
+   "start": 46.23,
+   "dur": 2.32,
+   "ms": 4.3,
+   "rate": 1.0
+  },
+  {
+   "id": "v17-map",
+   "start": 48.55,
+   "dur": 3.39,
+   "ms": 1.2,
+   "rate": 1.0
+  },
+  {
+   "id": "v18-missing",
+   "start": 51.94,
+   "dur": 3.6,
+   "ms": 0.3,
+   "rate": 1.0
+  }
+ ],
+ "marks": {
+  "bass": 11.901,
+  "reveal": 23.802,
+  "found": 39.669,
+  "release": 55.537,
+  "hit": 65.455,
+  "total": 67.85,
+  "spot": 32.719
+ },
+ "bars": [
+  6,
+  6,
+  8,
+  8,
+  5
+ ],
+ "bar": 1.9834710743801653
+}

@@ -1,0 +1,104 @@
+<!doctype html>
+<!-- Source of docs/banner.png: the app's welcome screen as a still.
+     Regenerate (from the repository root):
+       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+         --force-device-scale-factor=2 --window-size=1280,560 --screenshot=docs/banner.png docs/banner.html
+     The headline is drawn by the app's own static/dotmatrix.js; the scope is drawScope from static/guide.js
+     at a fixed moment. The seven dots are invented. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>lostSomething banner</title>
+<script src="../static/dotmatrix.js"></script>
+<style>
+  :root { --night: #0a0907; --cream: #f2ebdf; --sand: #c4bbab; --dust: #948b7d; --ember: #ff9d1c; --cyan: #3fd6ec; --ok: #9be36b;
+          --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+          --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 560px; overflow: hidden; background: var(--night); -webkit-font-smoothing: antialiased; }
+  #glass { position: relative; width: 1280px; height: 560px; overflow: hidden; color: var(--cream);
+           background: linear-gradient(160deg, #ffffff08 0%, transparent 35%), radial-gradient(130% 100% at 50% 50%, transparent 55%, #000000a6 100%),
+                       radial-gradient(#ff9d1c0d 1px, transparent 1.2px) 0 0 / 6px 6px,
+                       radial-gradient(1100px 700px at 45% 40%, #1a130a 0%, var(--night) 70%), var(--night); }
+  #col { position: absolute; left: 72px; top: 42px; width: 700px; }
+  #boot { font: 14px/1.75 var(--mono); color: var(--dust); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 16px; white-space: nowrap; }
+  #boot .ok { color: var(--ok); text-shadow: 0 0 8px #9be36b66; }
+  #boot .v { color: var(--cyan); text-shadow: 0 0 8px #3fd6ec55; }
+  #h1 { display: flex; flex-direction: column; gap: 24px; margin-bottom: 26px; }
+  .dm { display: block; line-height: 0 !important; }
+  .dm-w { display: block; overflow: visible; filter: drop-shadow(0 0 6px #ff9d1c8c); }
+  .dm-on { fill: var(--ember); }
+  #tag { font: 600 29px/1.25 var(--sans); letter-spacing: -0.01em; color: var(--cream); margin-bottom: 22px; white-space: nowrap; }
+  #row { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+  #cmd { white-space: nowrap; padding: 14px 20px; border-radius: 8px; font: 500 19px/1 var(--mono); color: var(--cream);
+         background: linear-gradient(180deg, #221d15, #17130d); box-shadow: inset 0 1px 0 #ffffff12, inset 0 0 0 1px #3a3327, 0 3px 0 #050403; }
+  #cmd i { font-style: normal; color: var(--ember); }
+  #facts { display: flex; gap: 22px; font: 500 14px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--sand); white-space: nowrap; }
+  #facts span { display: inline-flex; align-items: center; gap: 8px; }
+  #facts i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  #scope-box { position: absolute; left: 800px; top: 54px; width: 420px; }
+  #scope { display: block; width: 420px; height: 420px; }
+  .ring { position: absolute; left: 214px; font: 11px/1 var(--mono); color: rgba(255, 157, 28, .75); background: rgba(10, 9, 7, .8); padding: 2px 3px; }
+  #you { position: absolute; left: 218px; top: 216px; font: 10px/1 var(--mono); letter-spacing: .08em; color: rgba(255, 157, 28, .7); }
+  #cap { display: flex; justify-content: space-between; margin-top: 10px; font: 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dust); }
+</style>
+</head>
+<body>
+<div id="glass">
+  <div id="col">
+    <div id="boot">
+      <div>&gt; LS-1 direction finder ............. <span class="v">v0.1</span></div>
+      <div>&gt; Radio 2.4 GHz ..................... <span class="ok">OK</span></div>
+      <div>&gt; Listening ch 37/38/39 ............. <span class="ok">OK</span></div>
+      <div>&gt; Contacts in range ................. <span class="v">7 devices</span></div>
+    </div>
+    <div id="h1"></div>
+    <div id="tag">Locate any Bluetooth&#8209;enabled device with your Mac.</div>
+    <div id="row">
+      <div id="cmd"><i>$</i> uv run radar.py</div>
+      <div id="facts"><span><i></i>Free</span><span><i></i>Open source · MIT</span><span><i></i>Nothing leaves your Mac</span></div>
+    </div>
+  </div>
+  <div id="scope-box">
+    <canvas id="scope" width="840" height="840"></canvas>
+    <div class="ring" id="r1">1M</div><div class="ring" id="r3">3M</div><div class="ring" id="r10">10M</div>
+    <div id="you">YOU</div>
+    <div id="cap"><span>Live · every dot is a device</span><span>Range 30 m</span></div>
+  </div>
+</div>
+<script>
+  // headline: the app's own dot-matrix lettering, one word per line as on the welcome screen
+  document.getElementById("h1").innerHTML = DM("Lost", { pitch: 11 }) + DM("something?", { pitch: 11 });
+
+  // the scope: drawScope from static/guide.js at one fixed moment
+  const AMB = "255,157,28", CYN = "63,214,236", S = 420, c = S / 2, R = S / 2 - 18;
+  const frac = d => Math.min(1, Math.log1p(d) / Math.log1p(30));
+  for (const m of [1, 3, 10]) document.getElementById("r" + m).style.top = (c - frac(m) * R - 17) + "px";
+  const DEV = [[35, 2.2, 3.6], [112, 6.5, 2.8], [163, 12, 2.4], [216, 1.2, 4.0], [251, 9, 2.6], [309, 4, 3.2], [344, 18, 2.2]];
+  const g = document.getElementById("scope").getContext("2d"); g.setTransform(2, 0, 0, 2, 0, 0);
+  const bg = g.createRadialGradient(c, c, 0, c, c, R);
+  bg.addColorStop(0, `rgba(${AMB},.07)`); bg.addColorStop(1, `rgba(${AMB},.015)`);
+  g.fillStyle = bg; g.beginPath(); g.arc(c, c, R, 0, Math.PI * 2); g.fill();
+  for (let i = 0; i < 72; i++) {
+    const a = i / 72 * Math.PI * 2, major = i % 6 === 0, len = major ? 9 : 4;
+    g.strokeStyle = `rgba(${AMB},${major ? .55 : .25})`; g.lineWidth = major ? 1.5 : 1;
+    g.beginPath(); g.moveTo(c + Math.sin(a) * (R + 3), c - Math.cos(a) * (R + 3)); g.lineTo(c + Math.sin(a) * (R + 3 + len), c - Math.cos(a) * (R + 3 + len)); g.stroke();
+  }
+  g.strokeStyle = `rgba(${AMB},.45)`; g.lineWidth = 1.2; g.beginPath(); g.arc(c, c, R, 0, Math.PI * 2); g.stroke();
+  for (const m of [1, 3, 10]) { g.strokeStyle = `rgba(${AMB},.16)`; g.lineWidth = 1; g.beginPath(); g.arc(c, c, frac(m) * R, 0, Math.PI * 2); g.stroke(); }
+  g.setLineDash([2, 4]); g.strokeStyle = `rgba(${AMB},.12)`;
+  g.beginPath(); g.moveTo(c - R, c); g.lineTo(c + R, c); g.moveTo(c, c - R); g.lineTo(c, c + R); g.stroke(); g.setLineDash([]);
+  const sweep = 0.62 * Math.PI * 2, trail = 1.1;
+  const cg = g.createConicGradient(sweep - Math.PI / 2 - trail, c, c);
+  cg.addColorStop(0, `rgba(${AMB},0)`); cg.addColorStop(trail / (Math.PI * 2), `rgba(${AMB},.22)`); cg.addColorStop(trail / (Math.PI * 2) + 0.0001, `rgba(${AMB},0)`);
+  g.fillStyle = cg; g.beginPath(); g.moveTo(c, c); g.arc(c, c, R, sweep - Math.PI / 2 - trail, sweep - Math.PI / 2); g.closePath(); g.fill();
+  g.strokeStyle = `rgba(${AMB},.8)`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(c, c); g.lineTo(c + Math.sin(sweep) * R, c - Math.cos(sweep) * R); g.stroke();
+  for (const [deg, m, sz] of DEV) {
+    const a = deg * Math.PI / 180, r = frac(m) * R, since = ((sweep - a) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2), glow = Math.exp(-since * 1.4);
+    g.shadowBlur = 10 * glow; g.shadowColor = `rgba(${CYN},.9)`; g.fillStyle = `rgba(${CYN},${.3 + .7 * glow})`;
+    g.beginPath(); g.arc(c + Math.sin(a) * r, c - Math.cos(a) * r, sz, 0, Math.PI * 2); g.fill();
+  }
+  g.shadowBlur = 0; g.fillStyle = "#f2ebdf"; g.beginPath(); g.arc(c, c, 3, 0, Math.PI * 2); g.fill();
+</script>
+</body>
+</html>

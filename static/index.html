@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>lostSomething</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/guide.css">
+<script src="/static/icons.js"></script>
+<script src="/static/dotmatrix.js"></script>
+<script src="/static/illos.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  /* Radar view. Uses the guide's tokens (guide.css): warm night palette, one
+     ember accent, system fonts. Old names kept as aliases for map/sweep/calib. */
+  :root {
+    --bg: var(--night); --panel: var(--night-2); --line: var(--rule);
+    --text: var(--sand); --muted: var(--dust); --warn: #f5b544;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #3a2f1c; border-radius: 4px; }
+  body {
+    margin: 0; height: 100vh; overflow: hidden; display: flex; padding: 14px;
+    background: #050403; color: var(--text);
+    font: 14px/1.5 var(--body); font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: #ff9d1c55; }
+  .icn { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; }
+  /* ---------- radar chassis: same bezel as the guide (guide.css) ---------- */
+  #rv { flex: 1; min-width: 0; }
+  .rv-body { flex: 1; display: flex; gap: 14px; margin: 0 22px; min-height: 0; }
+  #stage { flex: 1; margin: 0; min-width: 0; }
+  #stage canvas { z-index: 1; }
+  .rv-switch li { cursor: default; }
+  .rv-switch li.go { cursor: pointer; }
+  .rv-switch li.go:hover { color: var(--cream); background: #ff9d1c0d; }
+  .rv-switch li .icn { width: 13px; height: 13px; color: currentColor; margin-right: 2px; }
+  .rv-switch li.cur .icn { color: var(--ember); }
+  /* a two-way switch keeps both names (the guide's 4-step selector names only the current one) */
+  @media (max-width: 1180px) { .rv-switch li:not(.cur) em { display: inline; } .rv-long { display: none; } }
+  @media (max-width: 980px) { #rv-keys .g-leds { display: none; } }   /* LINK shows in the HUD, RX in the rate graph */
+  @media (max-width: 900px) {
+    .rv-body { flex-direction: column; }
+    #rv #side { width: auto; flex: 0 0 36%; }   /* #rv: must beat the base #side rule further down */
+  }
+  @media (max-width: 640px) {
+    #rv-keys .g-leds { display: none; }
+    #g-return span { display: none; }
+    #note { display: none; }
+    .rv-body { margin: 0 10px; }
+  }
+  .g-led.cyan.on i { background: var(--cyan); box-shadow: 0 0 8px var(--cyan), 0 0 2px #fff inset; }
+  /* contact list: a second recessed screen next to the scope */
+  #side { width: 390px; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; position: relative;
+          background: linear-gradient(180deg, #0d0b08, var(--night));
+          box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #2b2418, inset 0 0 40px #000, 0 1px 0 #ffffff10; }
+  .rv-cap { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 4px;
+            font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+  .rv-cap b { color: var(--ember); font: 700 11px var(--mono); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+  #hud, #note, #legend { position: absolute; z-index: 2; pointer-events: none; }
+  #hud > #conn { font: 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; }   /* machine voice: status */
+  #hud { top: 18px; left: 22px; color: var(--dust); display: flex; flex-direction: column; gap: 10px; }
+  .rv-read { display: flex; align-items: center; gap: 12px; }
+  .rv-read em { font: 600 10.5px/1.35 var(--mono); font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+  .rv-read .dm-on { fill: var(--ink-1); } .rv-read .dm-w { filter: drop-shadow(0 0 5px #f2ebdf55); }
+  .rv-read .dm-off { fill: #f2ebdf07; }
+  #nearest { position: absolute; z-index: 2; top: 18px; right: 22px; pointer-events: none; text-align: right; }
+  #nearest em b { color: var(--ink-1); font: 600 12.5px var(--sans); letter-spacing: 0; text-transform: none; display: inline-block; max-width: 170px;
+                  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+  #nearest .dm-on { fill: var(--ember); } #nearest .dm-w { filter: drop-shadow(0 0 5px #ff9d1c8c); } #nearest .dm-off { fill: #ff9d1c0c; }
+  #hud b { color: var(--ink-1); font-weight: 600; }
+  #conn { color: var(--ok); }
+  #conn.off { color: var(--alert); }
+  #legend { bottom: 16px; left: 22px; right: 340px; display: flex; gap: 6px 16px; flex-wrap: wrap; color: var(--ink-2); font-size: 12.5px; }
+  #legend span { display: inline-flex; align-items: center; gap: 6px; }
+  #note { bottom: 16px; right: 22px; max-width: 300px; color: var(--ink-3); font-size: 12.5px; line-height: 1.5; text-align: right; text-wrap: balance; }
+
+  #controls { padding: 10px 14px 14px; border-bottom: 1px solid var(--line); display: flex; gap: 10px;
+              align-items: center; }
+  #filter { background: #060504; color: var(--cream); border: 1px solid var(--line);
+            padding: 8px 11px; font: inherit; border-radius: 6px; outline: none; box-shadow: inset 0 1px 3px #000; }
+  #filter { flex: 1; }
+  #filter:focus { border-color: #ff9d1c88; }
+  #filter::placeholder { color: var(--dust); }
+  label { color: var(--ink-2); white-space: nowrap; cursor: pointer; }
+  input[type=checkbox] { accent-color: var(--ember); }
+  #list { flex: 1; overflow-y: auto; }
+  .row { padding: 10px 14px; border-bottom: 1px solid #1c170f; cursor: pointer;
+         display: grid; grid-template-columns: 12px 1fr auto; gap: 3px 10px; align-items: center; }
+  .row:hover { background: #ffffff08; }
+  .row:focus-visible, #rv :is(button, input, [role=button]):focus-visible, :is(#finder, #sweeper, #calib, #mapper) :is(button, input):focus-visible {
+    outline: 2px solid var(--ember); outline-offset: -2px; }
+  .empty { padding: 16px; color: var(--ink-3); }
+  .row.sel { background: #ff9d1c12; box-shadow: inset 3px 0 0 var(--ember); }
+  .row.warn { box-shadow: inset 3px 0 0 var(--warn); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-1); font-weight: 600; font-size: 14.5px; min-width: 0; }
+  .sub { grid-column: 2 / 4; color: var(--ink-3); font-size: 12.5px; display: flex;
+         justify-content: space-between; gap: 8px; }
+  .dist { color: var(--ink-1); font: 500 13px var(--mono); }   /* machine voice: readings */
+  .sub > :last-child { font-family: var(--mono); }
+  .dist .icn { color: var(--ok); width: 13px; height: 13px; margin-left: 2px; }
+  .bar { height: 3px; background: #26231e; grid-column: 2 / 4; border-radius: 2px; margin-top: 3px; }
+  .bar > i { display: block; height: 100%; background: var(--ink-3); border-radius: 2px; }
+  .row.new .bar > i { background: var(--cyan); } .row.twin .bar > i { background: var(--warn); }
+
+  #detail { border-top: 1px solid var(--line); padding: 16px 14px; max-height: 46%;
+            overflow-y: auto; display: none; }
+  #detail.show { display: block; }
+  #detail h2 { margin: 0 0 12px; font: 600 18px/1.25 var(--display); color: var(--ink-1); word-break: break-word; }
+  #detail table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13px; }
+  #detail td { padding: 4px 0; vertical-align: top; word-break: break-all; color: var(--ink-1); font: 12.5px var(--mono); }
+  #detail td:first-child { color: var(--ink-3); width: 100px; font: 13px var(--sans); }
+  .warnbox { background: #1c1913; color: var(--ink-1); padding: 10px 12px; box-shadow: inset 3px 0 0 var(--warn);
+             border-radius: 6px; margin-bottom: 12px; display: flex; gap: 9px; }
+  .warnbox .icn { color: var(--warn); }
+  /* hardware keys: a raised cap that travels down when pressed */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+         background: linear-gradient(180deg, #221d15, #17130d); color: var(--ink-1); border: 0; padding: 9px 14px;
+         font: 600 12px/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; border-radius: 6px; cursor: pointer;
+         box-shadow: inset 0 1px 0 #ffffff12, inset 0 0 0 1px #3a3327, 0 3px 0 #050403;
+         transition: transform .06s, box-shadow .06s, filter .15s; }
+  .btn:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px #3a3327, 0 1px 0 #050403; }
+  .btn .icn { color: var(--ember); }
+  .btn:hover { filter: brightness(1.15); }
+  .btn.primary { background: linear-gradient(180deg, #ffb444, #ff9d1c); color: #1c1000; font-weight: 700;
+                 box-shadow: inset 0 1px 0 #ffd79a, 0 3px 0 #8f5300, 0 0 24px -8px var(--ember); }
+  .btn.primary .icn { color: #1c1000; }
+  .btn.primary:active { box-shadow: inset 0 1px 0 #ffd79a, 0 1px 0 #8f5300; }
+  .btn.quiet { background: transparent; color: var(--ink-2); }
+  .btn.quiet .icn { color: var(--muted); }
+  .btn.blue .icn { color: var(--cold); }
+  .btn.on { background: var(--ember); border-color: var(--ember); color: #1c1000; }
+  .btn.on .icn { color: #1c1000; }
+  #hunt { padding: 12px 14px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap;
+          gap: 8px 12px; align-items: center; }
+  #hunt .btn { padding: 7px 11px; font-size: 12px; }
+  #huntmsg { width: 100%; color: var(--ink-3); font-size: 13px; }
+  .tag { background: var(--cyan); color: #03181c; font: 700 10px/1 var(--mono); letter-spacing: .4px;
+         padding: 3px 6px; border-radius: 5px; margin-right: 7px; vertical-align: 1px; }
+  .row.new { background: #ffffff04; }
+  .tag.twin { background: var(--warn); color: #1c1000; }
+  .tag.ref { background: var(--ok); color: #0c1a05; }
+  .row.twin { background: #ffffff04; box-shadow: inset 3px 0 0 var(--warn); }
+  .banner { background: #1c1913; color: var(--ink-1); padding: 12px 14px 12px 17px; font-size: 13.5px; line-height: 1.5;
+            border-bottom: 1px solid var(--line); box-shadow: inset 3px 0 0 var(--warn); }
+  .banner > .icn { color: var(--warn); margin-right: 4px; }
+  .banner .btn { display: flex; margin-top: 10px; width: 100%; }
+  #detail .btn { width: 100%; margin-bottom: 8px; }
+
+  /* ---------- find mode ---------- */
+  #finder { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column;
+            align-items: center; justify-content: safe center; text-align: center; padding: 70px 28px 28px;
+            background: radial-gradient(1000px 700px at 50% 40%, #16120b 0%, var(--night) 65%);
+            color: var(--sand); --fc: var(--dust); }
+  #finder.show { display: flex; }
+  #finder > * { flex-shrink: 0; }   /* scroll instead of squashing the ring into an oval */
+  #f-close { position: absolute; top: 20px; right: 22px; }
+  #f-name { font: 650 28px/1.2 var(--display); color: var(--ink-1); max-width: 80vw; word-break: break-word; }
+  #f-sub { color: var(--ink-3); margin: 6px 0 30px; font-size: 14px; }
+  #f-ring { width: 240px; height: 240px; border-radius: 50%; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; border: 3px solid var(--fc);
+            box-shadow: 0 0 90px -14px var(--fc), inset 0 0 60px -24px var(--fc);
+            transition: border-color .6s, box-shadow .6s; }
+  #f-ring.ping { animation: ping .3s ease-out; }
+  @keyframes ping { from { transform: scale(1.05); } to { transform: scale(1); } }
+  #f-pct { min-height: 72px; display: flex; align-items: center; }
+  #f-pct .dm-on { fill: var(--fc); transition: fill .6s; }
+  #f-pct .dm-off { fill: #ffffff0a; }
+  #f-pct .dm-w { filter: drop-shadow(0 0 6px var(--fc)); }
+  #f-word { font: 600 14px/1 var(--mono); letter-spacing: .2em; color: var(--fc); margin-top: 10px; }
+  #f-trend { font: 600 18px/1.3 var(--display); margin-top: 30px; min-height: 26px; display: flex; align-items: center; gap: 8px; }
+  #f-trend .icn { width: 20px; height: 20px; }
+  #f-meta { color: var(--ink-2); margin-top: 8px; font: 13px var(--mono); }
+  #f-tips { color: var(--ink-2); margin-top: 26px; max-width: 880px; font-size: 14px; line-height: 1.6; text-align: left;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #f-tips > div { padding: 12px 14px; border: 1px solid #2a241b; border-radius: 6px; background: #00000040; }
+  #f-tips b { display: block; color: var(--ember); font: 600 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4px; }
+  @media (max-width: 760px) { #f-tips { grid-template-columns: 1fr; } }
+
+  /* ---------- scanner link lost: say so, and dim readings that are no longer live ---------- */
+  #linkmsg { position: fixed; z-index: 40; top: 92px; left: 50%; transform: translateX(-50%); display: none; align-items: center; gap: 10px;
+             max-width: calc(100vw - 60px); padding: 11px 16px; border-radius: 6px; background: #1c1210; color: var(--ink-1); font-size: 14px;
+             box-shadow: inset 3px 0 0 var(--alert), 0 10px 30px #000c; }
+  #linkmsg .icn { color: var(--alert); }
+  body.link-lost #linkmsg { display: flex; }
+  body.link-lost :is(#list, #radar, .g-stage, #finder > :not(button)) { opacity: .4; }
+  /* the page was started with --host: it is no longer private to this computer */
+  body.exposed .g-safe svg, body.exposed :is(#guide, #rv) .g-safe b { color: var(--warn); filter: none; }
+  @media (prefers-reduced-motion: reduce) { #f-ring.ping { animation: none; } #f-ring, #f-pct .dm-on, .btn { transition: none; } }
+</style>
+</head>
+<body>
+  <div id="rv" class="g-device" role="main" aria-label="Radar: every Bluetooth device in range">
+    <div class="g-top">
+      <div class="g-brand"><span id="hud-logo"></span><span class="wm" id="rv-wm">lost<b>Something</b></span><span class="g-plate">LS-1</span><small>BLE direction finder</small></div>
+      <ol class="g-modes rv-switch" aria-label="View">
+        <li class="go" id="rv-guide" role="button" tabindex="0" title="Step-by-step: find one lost device"><i></i><span><b data-ic="target"></b><em>Guided hunt</em></span></li>
+        <li class="cur" aria-current="true"><i></i><span><b data-ic="radar"></b><em>Radar<span class="rv-long"> · all contacts</span></em></span></li>
+      </ol>
+      <div class="g-right" id="rv-keys">
+        <div class="g-leds">
+          <span class="g-led" id="status" title="Link to the scanner"><i></i>Link</span>
+          <span class="g-led cyan" id="rv-led-rx"><i></i>Rx</span>
+          <span class="g-led cyan" id="rv-led-new" title="A device appeared after you marked everything as known"><i></i>New</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rv-body">
+      <div id="stage" class="g-glass">
+        <canvas id="radar" role="img" aria-label="Radar scope. Each symbol is a nearby Bluetooth device, placed by estimated distance. The contact list beside it has the same devices as text."></canvas>
+        <div id="hud">
+          <div class="rv-read"><span id="rv-count"></span><em>contacts<br>in range</em></div>
+          <span id="conn">connecting…</span>
+        </div>
+        <div id="nearest" class="rv-read right"><em>nearest<br><b id="rv-near-n">--</b></em><span id="rv-near"></span></div>
+        <div id="legend"></div>
+        <div id="note">distance ≈ from signal strength · bearing is not real direction</div>
+      </div>
+
+      <div id="side">
+        <div class="rv-cap"><span>Contact list</span><span><b id="rv-shown">0</b> shown</span></div>
+        <div id="controls">
+          <input id="filter" placeholder="filter name / vendor / type…" aria-label="Filter contacts by name, vendor or type" autocomplete="off" spellcheck="false">
+          <label><input type="checkbox" id="named"> named only</label>
+        </div>
+        <div id="hunt">
+          <button class="btn" id="mark" data-ic="pin">Mark all as known</button>
+          <button class="btn quiet" id="unmark">Reset</button>
+          <label><input type="checkbox" id="hideKnown" checked> hide known</label>
+          <label><input type="checkbox" id="hideApple"> hide Apple</label>
+          <div id="huntmsg"></div>
+        </div>
+        <div id="listmsg"></div>
+        <div id="list"></div>
+        <div id="detail"><div id="d-head"></div><div id="d-actions"></div><table id="d-table"></table></div>
+      </div>
+    </div>
+
+    <div class="g-foot">
+      <span class="g-vent" aria-hidden="true"></span>
+      <div class="g-tele">
+        <div class="g-mod"><em>Contacts</em><b id="rv-f-n">--</b></div>
+        <div class="g-mod opt2"><em>Trackers</em><b id="rv-f-tr">--</b></div>
+        <div class="g-mod"><em>New</em><b id="rv-f-new">--</b></div>
+        <div class="g-mod"><em>Packets</em><b id="rv-f-p">--</b></div>
+        <div class="g-mod g-rate opt2"><em>Rx rate</em><span class="g-spark" id="rv-spark"></span><b id="rv-f-r">--<small>/s</small></b></div>
+        <div class="g-mod opt"><em>Uptime</em><b id="rv-f-t">00:00:00</b></div>
+      </div>
+      <div class="g-safe opt" id="rv-safe" title="Nothing is sent anywhere: the scanner and this page both run on this computer"><span><em>Local only</em><b>No network</b></span></div>
+      <span class="g-vent" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <div id="linkmsg" role="status" aria-live="polite"><span data-ic="alert"></span><span>Lost the link to the scanner. Is <b>radar.py</b> still running? Retrying…</span></div>
+
+  <div id="finder" aria-label="Find this device: hot and cold meter">
+    <button class="btn quiet" id="f-close" data-ic="no">Back to radar (Esc)</button>
+    <div id="f-name"></div>
+    <div id="f-sub"></div>
+    <div id="f-ring"><div id="f-pct">–</div><div id="f-word">LISTENING</div></div>
+    <div id="f-trend" aria-live="polite"></div>
+    <div id="f-meta"></div>
+    <div style="display:flex;gap:10px;margin-top:18px">
+      <button class="btn" id="f-sound" style="margin:0" data-ic="sound">Sound on</button>
+      <button class="btn" id="f-sweep" data-ic="compass">Which way?</button>
+    </div>
+    <div id="f-tips">
+      <div><b>Stop and listen</b>Take a step or two, then hold still. The trend compares the last 4 packets with the 4 before them. A computer only catches some of them (from a fitness band, maybe one every 4–13 s), so slow devices need more patience.</div>
+      <div><b>Make small circles</b>While you hold still, move the laptop slowly in a ~30 cm circle. Signal dead spots are only a few cm apart, and this averages them out.</div>
+      <div><b>Use your body</b>It blocks Bluetooth. Run a “Which way?” sweep to find which way the device is.</div>
+      <div><b>Not showing up?</b>Toggle your phone's Bluetooth on and back off. Devices often broadcast fastest right after they lose their phone connection.</div>
+    </div>
+  </div>
+
+<script>
+const KINDS = {
+  phone:    { c: "#d8c7b0", label: "Phone / computer" },
+  audio:    { c: "#6fc3d6", label: "Audio" },
+  wearable: { c: "#b48cff", label: "Wearable" },
+  tracker:  { c: "#f5b544", label: "Tracker" },
+  beacon:   { c: "#ff7eb0", label: "Beacon" },
+  input:    { c: "#d9cf6a", label: "Keyboard / mouse" },
+  tv:       { c: "#ff9a6b", label: "TV / media" },
+  other:    { c: "#a39a8c", label: "Unknown" },
+};
+const MAX_D = 30;              // metres at radar edge
+const RINGS = [1, 3, 10, 30];  // log-spaced range rings
+const SWEEP_MS = 4000;
+
+const canvas = document.getElementById("radar");
+const ctx = canvas.getContext("2d");
+const $ = id => document.getElementById(id);
+
+// Device names come from other people's radios — never trust them as HTML.
+const esc = s => String(s ?? "").replace(/[&<>"']/g,
+  ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+
+// localStorage can hold anything (an older version, a hand edit, a full disk).
+// Reading or writing it must never stop the page.
+const store = {
+  get(k, def) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? def; } catch { return def; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode / quota: carry on unsaved */ } },
+  del(k) { try { localStorage.removeItem(k); } catch { /* same */ } },
+};
+// write innerHTML only when it changed: unchanged DOM keeps focus, hover and half-finished clicks
+const setHTML = (el, html) => { if (el._html !== html) { el.innerHTML = html; el._html = html; } };
+const calm = matchMedia("(prefers-reduced-motion: reduce)");   // then the scopes stop sweeping and pulsing
+
+// ---- tool screens (finder, sweep, map, calibrate) behave like dialogs: focus moves
+// in, everything behind goes inert, Esc closes the top one, focus returns to the opener.
+const overlayStack = [];
+function syncInert() {
+  const top = overlayStack.length ? overlayStack[overlayStack.length - 1].el : null;
+  $("rv").inert = !!top || document.body.classList.contains("guide-on");   // the guide covers the radar view
+  const guide = $("guide"); if (guide) guide.inert = !!top;
+  for (const o of overlayStack) o.el.inert = o.el !== top;
+}
+function overlayOpened(el, close) {
+  if (overlayStack.some(o => o.el === el)) return;
+  el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.tabIndex = -1;
+  overlayStack.push({ el, close, from: document.activeElement });
+  syncInert();
+  (el.querySelector("button:not([disabled])") || el).focus({ preventScroll: true });
+}
+function overlayClosed(el) {
+  const i = overlayStack.findIndex(o => o.el === el);
+  if (i < 0) return;
+  const [{ from }] = overlayStack.splice(i, 1);
+  el.inert = false;
+  syncInert();
+  if (from && from.isConnected && from !== document.body) from.focus({ preventScroll: true });
+}
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || !overlayStack.length) return;
+  e.preventDefault();
+  overlayStack[overlayStack.length - 1].close();
+});
+
+let blips = new Map();   // id -> { d: deviceData, r: animated radius fraction }
+
+// ---- reference twin + calibration ----
+// "ref": a device you're HOLDING. Every other device with the same model
+// signature (same services + manufacturer IDs) is a TWIN, e.g. a hidden
+// fitness band when you hold another of the same model. Same model = same radio,
+// so a 1 m calibration done with the twin in hand also applies to the hidden one.
+// A saved ref is dropped after a few hours: by then its Bluetooth address has
+// long since rotated, so it would only produce a stale "re-identify" prompt.
+const REF_TTL_MS = 3 * 3600 * 1000;
+let ref = (r => r && typeof r.id === "string" && typeof r.sig === "string" && Date.now() - (r.at || 0) < REF_TTL_MS ? r : null)(store.get("ref", null));   // { id, sig, label, at }
+// sig -> { A: dBm at 1 m, n: fade rate }. Only physically plausible values are kept.
+const okCalib = c => !!c && Number.isFinite(c.A) && c.A <= -10 && c.A >= -100 && Number.isFinite(c.n) && c.n >= 1 && c.n <= 6;
+let calib = Object.fromEntries(Object.entries(store.get("calib", {}) || {}).filter(([, c]) => okCalib(c)).map(([k, c]) => [k, { A: c.A, n: c.n }]));
+const usefulSig = sig => !!sig && sig !== "|";
+const isRef = d => ref && d.id === ref.id;
+const isTwin = d => ref && usefulSig(d.sig) && d.sig === ref.sig && d.id !== ref.id;
+// (if the in-hand unit rotated, BOTH units show as TWIN until you re-identify; see banner)
+// Past ~30 m indoors the path-loss model is pure extrapolation (a -97 dBm reading
+// "means" 99 m, but really just: weak, behind walls). Don't print fake precision.
+const fmtDist = m => m > 30 ? "30+ m" : `${m < 10 ? m.toFixed(1) : Math.round(m)} m`;
+function distOf(d) {
+  const c = calib[d.sig];
+  if (!c) return d.distance;
+  return Math.min(99, Math.round(10 ** ((c.A - d.rssi_smooth) / (10 * c.n)) * 100) / 100);
+}
+// Both units rotate their Bluetooth address (seen: every few–15 min), so after a
+// rotation we can't tell which "twin" is in your hand. Physical fix: hold it
+// against the laptop. Measured with a fitness band: -20…-35 dBm at contact and
+// about -41 at 1 m, so a hidden unit metres away never gets above TOUCH_RSSI.
+// (A very weak transmitter may not reach it either; the guide then offers to carry on without a twin.)
+const TOUCH_RSSI = -42;
+let reident = null;   // { until } while waiting, "failed" after a timeout
+function startReident() { reident = { until: Date.now() + 60000 }; ensureAudio(); renderList(); }
+function checkReident(devices) {
+  if (!reident || reident === "failed" || !ref) return;
+  const hit = devices.filter(d => d.sig === ref.sig && d.age < 3 && d.rssi >= TOUCH_RSSI)
+                     .sort((a, b) => b.rssi - a.rssi)[0];
+  if (hit) {
+    reident = null;
+    setRef(hit.id);
+    if (audio) [523, 784].forEach((f, i) => { const t = audio.currentTime + i * .12, o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = f; g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + .2);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .22); });
+  } else if (Date.now() > reident.until) reident = "failed";
+}
+const refMissing = () => ref && !blips.has(ref.id);
+// ...and it only matters while a same-model device is in range to be confused with it
+const refAmbiguous = () => refMissing() && [...blips.values()].some(b => b.d.sig === ref.sig);
+
+function setRef(id) {
+  const b = blips.get(id);
+  ref = b ? { id, sig: b.d.sig, label: b.d.name || b.d.label, at: Date.now() } : null;
+  ref ? store.set("ref", ref) : store.del("ref");
+  renderList(); renderDetail();
+}
+let selected = null, hovered = null, lastSnap = null;
+
+// legend is filled in at the end of the script, once glyphSVG() exists
+
+// ---------------------------------------------------------------- data feed
+function connect() {
+  const ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen = () => setLink(true);
+  ws.onclose = () => { setLink(false); setTimeout(connect, 1500); };
+  ws.onmessage = e => { let snap; try { snap = JSON.parse(e.data); } catch { return; } ingest(snap); };
+}
+let linkUp = false;
+function setLink(up) {
+  linkUp = up;
+  $("status").classList.toggle("on", up);
+  document.body.classList.toggle("link-lost", !up);
+  $("conn").textContent = !up ? "● link lost · retrying" : lastSnap && lastSnap.demo ? "● demo · simulated devices" : "● scanning";
+  $("conn").className = up ? "" : "off";
+}
+// What the scanner says about itself: demo data? reachable from other machines?
+let serverFlags = "";
+function applyServerFlags(snap) {
+  const local = snap.local !== false, demo = !!snap.demo, f = `${local}|${demo}`;
+  if (f === serverFlags) return;
+  serverFlags = f;
+  document.body.classList.toggle("demo", demo);
+  document.body.classList.toggle("exposed", !local);
+  document.querySelectorAll(".g-safe").forEach(el => {
+    el.title = local ? "Nothing is sent anywhere: the scanner and this page both run on this computer"
+                     : "The scanner was started with --host, so other machines on your network can open this page";
+    el.querySelector("em").textContent = local ? "Local only" : "Shared on";
+    el.querySelector("b").textContent = local ? "No network" : "Your network";
+  });
+  document.querySelectorAll(".g-plate").forEach(el => { el.textContent = demo ? `${APP.plate} DEMO` : APP.plate; });
+  if (linkUp) setLink(true);
+}
+
+function ingest(snap) {
+  if (!snap || !Array.isArray(snap.devices)) return;
+  lastSnap = snap; touchView();
+  const seen = new Set();
+  for (const d of snap.devices) {
+    seen.add(d.id);
+    const b = blips.get(d.id);
+    if (b) b.d = d; else blips.set(d.id, { d, r: frac(distOf(d)) });
+  }
+  for (const id of blips.keys()) if (!seen.has(id)) blips.delete(id);
+  // per-device bookkeeping must not grow for as long as the page stays open
+  for (const id of acquired.keys()) if (!blips.has(id)) acquired.delete(id);
+  for (const m of [tracks, chimed]) if (m.size > 2000) for (const id of [...m.keys()]) if (!blips.has(id)) m.delete(id);
+  applyServerFlags(snap);
+  updateBezel(snap);
+  checkReident(snap.devices);
+  chimeForNew(snap.devices);
+  // the tool screens and the guide each get the snapshot; one failing must not stop the rest
+  for (const hook of ["mapOnSnapshot", "sweepOnSnapshot", "calibOnSnapshot", "guideOnSnapshot"]) {
+    try { if (window[hook]) window[hook](snap); } catch (err) { console.error(hook, err); }
+  }
+  renderList();
+  renderDetail();
+  updateFind();
+}
+
+const frac = d => Math.min(1, Math.log1p(d) / Math.log1p(MAX_D));
+// The filtered contact list is needed by the list, the scope (60×/s) and the
+// bezel, so it is computed once per change: touchView() marks it out of date.
+let viewRev = 0, viewMemo = { rev: -1, list: [] };
+const touchView = () => { viewRev++; };
+function visible() {
+  if (viewMemo.rev === viewRev) return viewMemo.list;
+  const q = $("filter").value.trim().toLowerCase(), named = $("named").checked;
+  const hideApple = $("hideApple").checked, hideKnown = markedAt && $("hideKnown").checked;
+  const list = [...blips.values()].map(b => b.d).filter(d =>
+    (!named || d.name) &&
+    (!hideApple || d.vendor !== "Apple") &&
+    (!hideKnown || !known.has(d.id)) &&
+    (!q || [d.name, d.vendor, d.label, d.id, ...d.services].join(" ").toLowerCase().includes(q)));
+  viewMemo = { rev: viewRev, list };
+  return list;
+}
+const refilter = () => { touchView(); renderList(); };
+
+// ---------------------------------------------------------------- side list
+// Rows are kept and updated in place (keyed by device id). Rebuilding the whole
+// list twice a second replaced the row under the pointer between mouse-down and
+// mouse-up, so clicks got lost, and keyboard focus could never stay on a row.
+const rowEls = new Map();
+const emptyEl = Object.assign(document.createElement("div"), { className: "empty" });
+function renderList() {
+  // twins and NEW devices float to the top; the rest is nearest-first (by the calibrated distance where there is one)
+  const list = [...visible()].sort((a, b) => (isTwin(b) - isTwin(a)) || (isNew(b) - isNew(a)) || distOf(a) - distOf(b));
+  $("rv-shown").textContent = list.length;
+  const empty = markedAt && $("hideKnown").checked
+    ? "Nothing new yet. Turn your phone's Bluetooth off and wait 1–2 minutes, or walk to another room with the laptop."
+    : "No devices yet… listening.";
+  let banner = "";
+  const mine = ref ? esc(ref.label) : "it";
+  if (reident && reident !== "failed") {
+    banner = `<div class="banner">${ic("hand")}<b>Hold the one in your hand flat against the laptop</b> (on the keyboard) and keep it there… waiting for its next packet (up to ${Math.max(0, Math.ceil((reident.until - Date.now()) / 1000))} s)</div>`;
+  } else if (refAmbiguous()) {
+    banner = `<div class="banner">${ic("alert")}${reident === "failed" ? "Didn't hear it touching the laptop. Try again and keep it there longer." :
+      `The one in your hand (${mine}) changed its Bluetooth address, so I can't tell it from its twin right now.`}
+      <button class="btn" data-reident="1">${ic("hand")}Re-identify the one in my hand</button></div>`;
+  }
+  setHTML($("listmsg"), banner);
+
+  const box = $("list"), ids = new Set(list.map(d => d.id)), focused = document.activeElement;
+  for (const [id, el] of rowEls) if (!ids.has(id)) { el.remove(); rowEls.delete(id); }
+  list.forEach((d, i) => {
+    let el = rowEls.get(d.id);
+    if (!el) {
+      el = document.createElement("div");
+      el.setAttribute("role", "button"); el.tabIndex = 0; el.dataset.id = d.id;
+      rowEls.set(d.id, el);
+    }
+    const cls = `row${d.id === selected ? " sel" : ""}${d.follows_you ? " warn" : ""}${isNew(d) ? " new" : ""}${isTwin(d) ? " twin" : ""}`;
+    if (el.className !== cls) el.className = cls;
+    el.setAttribute("aria-pressed", d.id === selected ? "true" : "false");
+    setHTML(el, `<div class="dot" style="background:${(KINDS[d.kind] || KINDS.other).c}"></div>
+      <div class="name">${isTwin(d) ? '<span class="tag twin">TWIN: hidden one?</span>' : ""}${isRef(d) ? '<span class="tag ref">IN HAND</span>' : ""}${isNew(d) ? '<span class="tag">NEW</span>' : ""}${esc(d.name || d.label)}</div>
+      <div class="dist">${fmtDist(distOf(d))}${calib[d.sig] ? ic("yes") : ""}</div>
+      <div class="sub"><span>${d.name ? esc(d.label) + (d.vendor ? " · " + esc(d.vendor) : "") : esc(d.vendor || "no vendor") + " · " + esc(d.id.slice(0, 8))}</span>
+        <span>${d.rssi} dBm</span></div>
+      <div class="bar"><i style="width:${Math.round(strengthOf(d.rssi_smooth ?? d.rssi) * 100)}%"></i></div>`);
+    if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
+  });
+  if (list.length) emptyEl.remove();
+  else { emptyEl.textContent = empty; if (!emptyEl.isConnected) box.appendChild(emptyEl); }
+  // moving a row in the DOM drops its focus; put it back so arrow/Tab users keep their place
+  if (focused && focused !== document.activeElement && box.contains(focused)) focused.focus({ preventScroll: true });
+}
+
+$("listmsg").addEventListener("click", e => { if (e.target.closest("[data-reident]")) startReident(); });
+$("list").addEventListener("click", e => {
+  const row = e.target.closest(".row");
+  if (row) select(row.dataset.id);
+});
+$("list").addEventListener("keydown", e => {
+  const row = e.target.closest(".row");
+  if (!row) return;
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(row.dataset.id); }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    const next = e.key === "ArrowDown" ? row.nextElementSibling : row.previousElementSibling;
+    if (next && next.classList.contains("row")) { e.preventDefault(); next.focus(); }
+  }
+});
+$("filter").addEventListener("input", refilter);
+$("named").addEventListener("change", refilter);
+
+function select(id) {
+  selected = selected === id ? null : id;
+  renderList(); renderDetail();
+}
+
+function renderDetail() {
+  const el = $("detail");
+  const b = selected && blips.get(selected);
+  if (!b) { el.className = ""; return; }
+  const d = b.d, mins = Math.floor(d.tracked_for / 60), secs = d.tracked_for % 60;
+  const rows = [
+    ["Type", d.label], ["Vendor", d.vendor || "—"], ["Distance", `≈ ${fmtDist(distOf(d))}${calib[d.sig] ? ` (calibrated: ${calib[d.sig].A} dBm at 1 m, n=${calib[d.sig].n})` : " (uncalibrated)"}`],
+    ["RSSI", `${d.rssi} dBm (avg ${d.rssi_smooth})`],
+    ["TX power", d.tx_power != null ? `${d.tx_power} dBm` : "—"],
+    ["Nearby for", `${mins}m ${secs}s`], ["Packets", d.count],
+    ["Last heard", `${d.age}s ago`], ["ID", d.id],
+    ["Apple msgs", d.apple.join(", ") || "—"],
+    ["Services", d.services.join(", ") || "—"],
+    ...Object.entries(d.mfg).map(([k, v]) => [`Mfg ${k}`, v]),
+  ];
+  el.className = "show";
+  // three parts, each rewritten only when it changes: the readings tick twice a
+  // second, the buttons must stay put so they can actually be pressed
+  setHTML($("d-head"),
+    (d.follows_you ? `<div class="warnbox" role="alert">${ic("alert")}<span>This tracker has been near you for
+      ${mins}+ minutes. If it isn't yours or a companion's, check your belongings.</span></div>` : "") +
+    `<h2>${esc(d.name || d.label)}</h2>`);
+  setHTML($("d-actions"),
+    `<button class="btn primary" data-find="${esc(d.id)}">${ic("target")}Find this device</button>` +
+    `<button class="btn" data-map="${esc(d.id)}">${ic("map")}Locate on house map</button>` +
+    (isRef(d)
+      ? `<button class="btn" data-calib="${esc(d.id)}">${ic("ruler")}Calibrate distance with this one</button>` +
+        `<button class="btn quiet" data-unref="1">${ic("no")}Stop using as reference</button>`
+      : usefulSig(d.sig) ? `<button class="btn blue" data-ref="${esc(d.id)}">${ic("hand")}This one is in my hand: find its twins</button>` : ""));
+  setHTML($("d-table"), rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join(""));
+}
+
+// ---------------------------------------------------------------- find mode
+// Hot/cold locator: a big signal meter + Geiger-style beeps that speed up as
+// you get closer, and a trend that compares the last K packets with the K before.
+let find = null;   // { id, last, heardAt, hist: [[ms, rssi]], nextBeep, muted }
+let audio = null;
+
+const clamp01 = x => Math.max(0, Math.min(1, x));
+// Three colour zones, matched to the words in LEVELS: red = HOT / RIGHT HERE,
+// amber = WARM, cyan = COOL / COLD. (A smooth hue ramp from blue to red passes
+// through pink, which is not a colour this instrument has.)
+const heat = s => s >= 0.60 ? "#ff4a2e" : s >= 0.40 ? "#ff9d1c" : "#3fd6ec";
+// The one signal-strength scale, used by every meter, bar and symbol: -100 dBm → 0, -45 dBm → 1
+const strengthOf = rssi => clamp01((rssi + 100) / 55);
+const LEVELS = [[0.80, "RIGHT HERE"], [0.60, "HOT"], [0.40, "WARM"], [0.20, "COOL"], [0, "COLD"]];
+
+$("detail").addEventListener("click", e => {
+  const btn = e.target.closest("[data-find]");
+  if (btn) startFind(btn.dataset.find);
+  const mapBtn = e.target.closest("[data-map]");
+  if (mapBtn && window.openMap) openMap(mapBtn.dataset.map);
+  const refBtn = e.target.closest("[data-ref]");
+  if (refBtn) setRef(refBtn.dataset.ref);
+  if (e.target.closest("[data-unref]")) setRef(null);
+  const calBtn = e.target.closest("[data-calib]");
+  if (calBtn && window.openCalib) openCalib(calBtn.dataset.calib);
+  // "in my hand" / "stop" swap the buttons: keep keyboard focus inside the panel
+  if ((refBtn || e.target.closest("[data-unref]")) && document.activeElement === document.body) $("d-actions").querySelector("button")?.focus();
+});
+$("f-close").addEventListener("click", () => stopFind());
+$("f-sound").addEventListener("click", () => {
+  if (!find) return;
+  find.muted = !find.muted;
+  $("f-sound").innerHTML = find.muted ? ic("mute") + "Sound off" : ic("sound") + "Sound on";
+});
+
+// Browsers only allow audio after a user click, so call this from click handlers.
+// No audio support just means a silent instrument, never an error.
+function ensureAudio() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+  } catch { audio = null; }
+}
+
+// ---- shared signal helpers (also used by map.js and sweep.js) ----
+// Each snapshot carries the device's raw packets from the last 2 s; keep only
+// ones newer than we've already seen, so every packet is counted exactly once.
+function takeNew(d, state) {
+  const fresh = (d.recent || []).filter(([t]) => t > (state.lastT || 0));
+  if (fresh.length) state.lastT = fresh[fresh.length - 1][0];
+  return fresh;
+}
+// Upper quartile: ignores multipath fading dips, which only ever pull RSSI down.
+const p75 = arr => { const s = [...arr].sort((a, b) => a - b); return s[Math.round(0.75 * (s.length - 1))]; };
+const meanSd = arr => {
+  const m = arr.reduce((a, b) => a + b, 0) / arr.length;
+  return { mean: m, sd: Math.sqrt(arr.reduce((a, b) => a + (b - m) ** 2, 0) / Math.max(1, arr.length - 1)) };
+};
+// Bluetooth privacy: many devices rotate their address (~15 min) → macOS shows a
+// new ID. If our target went quiet and exactly ONE device with the same
+// fingerprint appeared since, it's almost certainly the same device.
+function followRotation(last, heardAtMs) {
+  const [name, , svcs, sdata] = (last.fp || "").split("|");
+  if (!name && !svcs && !sdata) return null;   // too generic (e.g. bare Apple adverts)
+  // If the in-hand twin has also rotated, a "new" device with this fingerprint
+  // could be EITHER unit. Following it could silently swap targets (this happened
+  // during a real map survey), so refuse until the in-hand one is re-identified.
+  if (ref && last.sig === ref.sig && refMissing()) return null;
+  const cands = [...blips.values()].map(b => b.d).filter(d =>
+    d.id !== last.id && !isRef(d) && d.fp === last.fp && Date.now() - d.tracked_for * 1000 > heardAtMs - 3000);
+  return cands.length === 1 ? cands[0] : null;
+}
+
+// Find state is computed once (computeFind) and drawn by whichever screen is
+// showing: the classic #finder overlay, or the guided flow's Hunt screen
+// (startFind(id, { headless: true }) skips the overlay).
+function startFind(id, opts = {}) {
+  const b = blips.get(id);
+  if (!b) return;
+  ensureAudio();
+  find = { id, last: b.d, heardAt: Date.now(), raw: [], lastT: 0, nextBeep: 0, muted: false,
+           followed: 0, packets: 0, headless: !!opts.headless, state: null };
+  $("f-sound").innerHTML = ic("sound") + "Sound on";
+  if (!find.headless) { $("finder").className = "show"; overlayOpened($("finder"), stopFind); }
+  updateFind();
+}
+function stopFind() {
+  find = null;
+  if ($("finder").classList.contains("show")) { $("finder").className = ""; overlayClosed($("finder")); }
+}
+
+// "Lost" must scale with how often a device is actually heard: macOS catches a
+// Fitbit Air only every ~4–13 s, so a fixed 5 s cutoff flickered NO SIGNAL.
+const lostAfter = d => Math.max(6, Math.min(45, 3 / Math.max(d.pps || 0, 0.07)));
+
+const K = 4;   // packets per trend window
+function computeFind() {
+  const now = Date.now();
+  let b = blips.get(find.id);
+  if (!b && (now - find.heardAt) / 1000 > 5) {
+    const nd = followRotation(find.last, find.heardAt);
+    if (nd) { find.id = nd.id; find.lastT = 0; find.followed++; b = blips.get(nd.id); }
+  }
+  if (b) {
+    find.last = b.d;
+    find.heardAt = now - b.d.age * 1000;
+    const fresh = takeNew(b.d, find);
+    find.raw.push(...fresh);
+    find.packets += fresh.length;          // lets the UI pulse once per packet
+  }
+  const nowS = lastSnap ? lastSnap.time : now / 1000;
+  find.raw = find.raw.filter(([t]) => nowS - t < 90);
+  // no longer in the snapshot = the scanner itself gave up on it: lost, whatever the timers say
+  const d = find.last, silent = (now - find.heardAt) / 1000, lost = !b || silent > lostAfter(d);
+  const s = strengthOf(d.rssi_smooth);
+
+  // Trend: last K packets vs the K before. Packet-based (not time-based) because
+  // macOS catches a Fitbit Air only every ~4–13 s, but an iPhone every ~1 s.
+  // A still device swings ±5 dB, so only call a change that beats 2× its
+  // standard error (and ≥ 2 dB). Otherwise noise alone says "colder".
+  const A = find.raw.slice(-K).map(x => x[1]);
+  const B = find.raw.slice(-2 * K, -K).map(x => x[1]);
+  let trend = { kind: "lost" };
+  if (!lost && s >= 0.8) trend = { kind: "close" };
+  else if (!lost && A.length === K && B.length === K) {
+    const a = meanSd(A), o = meanSd(B), diff = a.mean - o.mean;
+    const thr = Math.max(2, 2 * Math.sqrt(a.sd ** 2 / A.length + o.sd ** 2 / B.length));
+    trend = { kind: diff > thr ? "warmer" : diff < -thr ? "colder" : "steady", diff };
+  } else if (!lost) trend = { kind: "gathering", have: A.length + B.length, need: 2 * K };
+  const holdFor = d.pps < 0.5 ? Math.min(60, Math.ceil(K / Math.max(d.pps, 0.07))) : 0;
+  return { d, s, lost, silent, trend, holdFor, dist: distOf(d), calibrated: !!calib[d.sig] };
+}
+
+function updateFind() {
+  if (!find) return;
+  const st = find.state = computeFind();
+  if (find.headless) return;
+  const { d, s, lost, silent, trend } = st;
+  $("f-name").textContent = d.name || d.label;
+  $("f-sub").textContent = `${d.label}${d.vendor ? " · " + d.vendor : ""} · ${d.id.slice(0, 8)}` +
+    (find.followed ? ` · ↻ followed ${find.followed} address change${find.followed > 1 ? "s" : ""}` : "");
+  const [, word] = LEVELS.find(([min]) => s >= min);
+  $("finder").style.setProperty("--fc", lost ? "#5e4d33" : heat(s));
+  const pct = lost ? "?" : String(Math.round(s * 100));
+  if ($("f-pct").dataset.v !== pct) { $("f-pct").dataset.v = pct; $("f-pct").innerHTML = DM(pct.padStart(2, " "), { pitch: 10, ghost: true }); }
+  $("f-word").textContent = lost ? "NO SIGNAL" : word;
+  $("f-meta").textContent = lost
+    ? `not heard for ${Math.round(silent)} s. Keep moving, it may be out of range or connected to a phone`
+    : `${d.rssi_smooth} dBm · ≈ ${fmtDist(st.dist)}${st.calibrated ? " (calibrated)" : ""} · ${d.pps} packets/s` +
+      (st.holdFor ? ` · slow broadcaster, so hold still ~${st.holdFor} s at each step` : "");
+  $("f-trend").innerHTML = {
+    close: `<span style="color:var(--ember)">${ic("target")} You're on top of it. Look within arm's reach</span>`,
+    warmer: `<span style="color:var(--ember)">${ic("up")} Getting warmer (+${(trend.diff || 0).toFixed(1)} dB)</span>`,
+    colder: `<span style="color:var(--cold)">${ic("down")} Getting colder (${(trend.diff || 0).toFixed(1)} dB)</span>`,
+    steady: `<span style="color:var(--muted)">No clear change. Take a step, then hold still</span>`,
+    gathering: `<span style="color:var(--muted)">Gathering packets (${trend.have} of ${trend.need})…</span>`,
+    lost: "",
+  }[trend.kind];
+}
+
+function beep(s) {
+  const t = audio.currentTime, osc = audio.createOscillator(), g = audio.createGain();
+  osc.frequency.value = 450 + 950 * s;            // higher pitch = closer
+  g.gain.setValueAtTime(0.18, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+  osc.connect(g).connect(audio.destination);
+  osc.start(t); osc.stop(t + 0.1);
+  if ((find && find.headless) || calm.matches) return;
+  const ring = $("f-ring");
+  ring.classList.remove("ping"); void ring.offsetWidth; ring.classList.add("ping");
+}
+
+setInterval(() => {
+  if (!find || find.muted || !audio || window.sweepActive) return;
+  const now = Date.now();
+  if ((now - find.heardAt) / 1000 > lostAfter(find.last) || now < find.nextBeep) return;
+  const s = strengthOf(find.last.rssi_smooth);
+  beep(s);
+  find.nextBeep = now + (1400 - 1280 * s);         // 1.4 s apart when far → 0.12 s when close
+}, 30);
+
+// ---------------------------------------------------------------- spot the new device
+// Snapshot everything currently around you as "known". A device that starts
+// broadcasting later (e.g. a Fitbit that lost its phone connection) shows as NEW.
+// Saved in localStorage so a page reload doesn't lose the list.
+let known = new Set((k => Array.isArray(k) ? k.filter(id => typeof id === "string").slice(0, 2000) : [])(store.get("knownIds", [])));
+let markedAt = Number(store.get("markedAt", 0)) || 0;
+const chimed = new Set();
+let lastChime = 0;
+const isNew = d => markedAt > 0 && !known.has(d.id);
+
+function saveKnown() {
+  store.set("knownIds", [...known]);
+  store.set("markedAt", markedAt);
+  touchView();   // "hide known" now hides a different set
+}
+function huntMsg() {
+  $("huntmsg").textContent = markedAt
+    ? `${known.size} devices marked as known at ${new Date(markedAt).toLocaleTimeString()}. Anything that appears after that shows as NEW.`
+    : "To find something: wait ~30 s, click Mark, then make the device start broadcasting (e.g. turn your phone's Bluetooth off).";
+}
+$("mark").addEventListener("click", () => {
+  ensureAudio();                       // unlock sound for the "new device" chime
+  for (const id of blips.keys()) { known.add(id); chimed.add(id); }
+  markedAt = Date.now();
+  saveKnown(); huntMsg(); renderList();
+});
+$("unmark").addEventListener("click", () => {
+  known.clear(); chimed.clear(); markedAt = 0;
+  store.del("knownIds"); store.del("markedAt");
+  huntMsg(); refilter();
+});
+$("hideKnown").addEventListener("change", refilter);
+$("hideApple").addEventListener("change", refilter);
+huntMsg();
+
+function chimeForNew(devices) {
+  const fresh = devices.filter(d => (isNew(d) || isTwin(d)) && !chimed.has(d.id) &&
+                                    (!$("hideApple").checked || d.vendor !== "Apple"));
+  fresh.forEach(d => chimed.add(d.id));
+  if (!fresh.length || !audio || Date.now() - lastChime < 1500) return;
+  lastChime = Date.now();
+  [880, 1320].forEach((f, i) => {      // two-note "ding-ding"
+    const t = audio.currentTime + i * 0.13, o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.15, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+    o.connect(g).connect(audio.destination);
+    o.start(t); o.stop(t + 0.26);
+  });
+}
+
+// ---------------------------------------------------------------- radar drawing
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = canvas.clientWidth * dpr;
+  canvas.height = canvas.clientHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  touchView();   // the corner readouts moved: re-measure the no-go zones
+}
+window.addEventListener("resize", resize);
+
+function geometry() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  return { cx: w / 2, cy: h / 2 + 6, R: Math.min(w, h) / 2 - 58 };
+}
+// Angle convention: 0 = up (north), increasing clockwise.
+const polar = (cx, cy, r, a) => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
+
+// ---- symbology: shape says what a contact is, colour backs it up, fill says how strong it is
+const SHAPES = {
+  phone:    "square",    // phones, laptops, computers
+  audio:    "circle",
+  wearable: "hexagon",
+  tracker:  "triangle",
+  beacon:   "diamond",
+  input:    "pill",      // keyboards, mice
+  tv:       "wide",
+  other:    "cross",
+};
+function glyphPath(kind, x, y, s) {
+  ctx.beginPath();
+  switch (SHAPES[kind] || "cross") {
+    case "square":   ctx.rect(x - s, y - s, 2 * s, 2 * s); break;
+    case "circle":   ctx.arc(x, y, s * 1.1, 0, Math.PI * 2); break;
+    case "hexagon":  for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; ctx[i ? "lineTo" : "moveTo"](x + s * 1.15 * Math.cos(a), y + s * 1.15 * Math.sin(a)); } ctx.closePath(); break;
+    case "triangle": ctx.moveTo(x, y - s * 1.3); ctx.lineTo(x + s * 1.2, y + s * 0.85); ctx.lineTo(x - s * 1.2, y + s * 0.85); ctx.closePath(); break;
+    case "diamond":  ctx.moveTo(x, y - s * 1.35); ctx.lineTo(x + s * 1.1, y); ctx.lineTo(x, y + s * 1.35); ctx.lineTo(x - s * 1.1, y); ctx.closePath(); break;
+    case "pill":     ctx.roundRect ? ctx.roundRect(x - s * 1.4, y - s * 0.7, s * 2.8, s * 1.4, s * 0.7)
+                                   : ctx.rect(x - s * 1.4, y - s * 0.7, s * 2.8, s * 1.4); break;   // older browsers have no roundRect
+    case "wide":     ctx.rect(x - s * 1.5, y - s * 0.9, s * 3, s * 1.8); break;
+    default:         ctx.moveTo(x - s, y); ctx.lineTo(x + s, y); ctx.moveTo(x, y - s); ctx.lineTo(x, y + s);
+  }
+}
+// same shapes as tiny SVGs for the legend
+function glyphSVG(kind, c) {
+  const p = {
+    square: `<rect x="3" y="3" width="8" height="8"/>`, circle: `<circle cx="7" cy="7" r="4.4"/>`,
+    hexagon: `<path d="M7 2.2l4.2 2.4v4.8L7 11.8 2.8 9.4V4.6z"/>`, triangle: `<path d="M7 2l5 8.6H2z"/>`,
+    diamond: `<path d="M7 1.6l4.4 5.4L7 12.4 2.6 7z"/>`, pill: `<rect x="1.5" y="4.4" width="11" height="5.2" rx="2.6"/>`,
+    wide: `<rect x="1.2" y="3.6" width="11.6" height="6.8"/>`, cross: `<path d="M3 7h8M7 3v8"/>`,
+  }[SHAPES[kind] || "cross"];
+  return `<svg width="14" height="14" viewBox="0 0 14 14" fill="${c}33" stroke="${c}" stroke-width="1.5" aria-hidden="true">${p}</svg>`;
+}
+
+// every contact gets a stable track number, like a radar operator's display
+const tracks = new Map(); let nextTrack = 1;
+const trackOf = id => { if (!tracks.has(id)) tracks.set(id, nextTrack++); return `C-${String(tracks.get(id)).padStart(2, "0")}`; };
+const strengthPct = d => strengthOf(d.rssi_smooth ?? d.rssi);
+const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
+const SANS = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif";
+const C = { amber: "255,157,28", cyan: "63,214,236", red: "255,74,46", ok: "155,227,107", warn: "245,181,68", ink1: "#f2ebdf", ink3: "#948b7d" };
+const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+// air-traffic style data block: leader line + dark tag with a coloured edge
+function dataTag(x, y, s, lines, edge, placed, W, H) {
+  ctx.font = `600 12px ${SANS}`;
+  const widths = lines.map(l => { ctx.font = l.f; return ctx.measureText(l.t).width + (l.w || 0); });
+  const w = Math.max(...widths) + 16, h = lines.length * 15 + 8, gap = s + 16;
+  // candidate positions, nearest first; the second ring is for crowded spots near the centre,
+  // so the contact you selected still gets its tag (on a longer leader line)
+  const far = gap + 46;
+  const spots = [[x + gap, y - h - 6], [x - gap - w, y - h - 6], [x + gap, y + 8], [x - gap - w, y + 8], [x - w / 2, y - h - gap], [x - w / 2, y + gap],
+                 [x + far, y - h - 30], [x - far - w, y - h - 30], [x + far, y + 30], [x - far - w, y + 30], [x - w / 2, y - h - far - 20], [x - w / 2, y + far + 20]];
+  let at = null;
+  for (const [tx, ty] of spots) {
+    const r = { x: tx - 3, y: ty - 3, w: w + 6, h: h + 6 };
+    if (tx > 4 && ty > 4 && tx + w < W - 4 && ty + h < H - 4 && !placed.some(p => overlaps(p, r))) { at = [tx, ty]; break; }
+  }
+  if (!at) return false;   // no free spot: caller shows just the track number (never overlap tags)
+  placed.push({ x: at[0] - 3, y: at[1] - 3, w: w + 6, h: h + 6 });
+  const lx = at[0] > x ? at[0] : at[0] + w, ly = at[1] > y ? at[1] : at[1] + h;
+  const d = Math.hypot(lx - x, ly - y) || 1;
+  ctx.strokeStyle = edge; ctx.globalAlpha = 0.55; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x + (lx - x) / d * (s + 4), y + (ly - y) / d * (s + 4)); ctx.lineTo(lx, ly); ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "rgba(9,8,6,.86)"; ctx.fillRect(at[0], at[1], w, h);
+  ctx.fillStyle = edge; ctx.fillRect(at[0], at[1], 2, h);
+  lines.forEach((l, i) => {
+    let tx = at[0] + 9; const ty = at[1] + 17 + i * 15;
+    for (const part of l.parts || [l]) { ctx.font = part.f; ctx.fillStyle = part.c; ctx.fillText(part.t, tx, ty); tx += ctx.measureText(part.t).width + 6; }
+  });
+  return true;
+}
+
+// The HTML read-outs in the corners and the legend are no-go zones for data tags.
+// Measuring them forces a layout, so do it once per snapshot/resize, not per frame.
+let zoneMemo = { rev: -1, rects: [] };
+function overlayZones() {
+  if (zoneMemo.rev === viewRev) return zoneMemo.rects;
+  const stageR = canvas.getBoundingClientRect(), rects = [];
+  for (const id of ["hud", "nearest", "legend", "note"]) {
+    const r = $(id).getBoundingClientRect();
+    if (r.width) rects.push({ x: r.left - stageR.left - 6, y: r.top - stageR.top - 6, w: r.width + 12, h: r.height + 12 });
+  }
+  zoneMemo = { rev: viewRev, rects };
+  return rects;
+}
+
+const acquired = new Map();   // id -> time first drawn, for the "contact acquired" brackets
+function draw(t) {
+  requestAnimationFrame(draw);
+  if (document.hidden || document.body.classList.contains("guide-on")) return;   // covered by the guide: nothing to paint
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  const { cx, cy, R } = geometry();
+  ctx.clearRect(0, 0, W, H);
+  if (R < 40) return;
+  const still = calm.matches;   // reduced motion: no sweep, no pulsing, symbols stay fully lit
+
+  // phosphor disc + bezel tick ring (same family as the intro scope)
+  const disc = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+  disc.addColorStop(0, `rgba(${C.amber},.07)`); disc.addColorStop(1, `rgba(${C.amber},.012)`);
+  ctx.fillStyle = disc; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = `rgba(${C.amber},.55)`; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+  for (let i = 0; i < 72; i++) {
+    const a = i * Math.PI / 36, major = i % 6 === 0, len = major ? 12 : i % 2 ? 4 : 7;
+    const [x1, y1] = polar(cx, cy, R + 4, a), [x2, y2] = polar(cx, cy, R + 4 + len, a);
+    ctx.strokeStyle = `rgba(${C.amber},${major ? .6 : .28})`; ctx.lineWidth = major ? 1.5 : 1;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+  // spokes + range rings (labels drawn last, on chips)
+  ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${C.amber},.07)`;
+  for (let i = 0; i < 12; i++) { const [x, y] = polar(cx, cy, R, i * Math.PI / 6); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke(); }
+  ctx.setLineDash([2, 5]); ctx.strokeStyle = `rgba(${C.amber},.22)`;
+  for (const m of RINGS.slice(0, -1)) { ctx.beginPath(); ctx.arc(cx, cy, frac(m) * R, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.setLineDash([]);
+
+  // sweep: fading wedge + glowing leading edge
+  const sweep = ((t % SWEEP_MS) / SWEEP_MS) * Math.PI * 2, trail = 1.1, canvasA = sweep - Math.PI / 2;
+  if (!still && ctx.createConicGradient) {
+    const g = ctx.createConicGradient(canvasA - trail, cx, cy);
+    g.addColorStop(0, `rgba(${C.amber},0)`); g.addColorStop(trail / (Math.PI * 2), `rgba(${C.amber},.2)`);
+    g.addColorStop(trail / (Math.PI * 2) + 0.0001, `rgba(${C.amber},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, canvasA - trail, canvasA); ctx.closePath(); ctx.fill();
+  }
+  if (!still) {
+    const [sx, sy] = polar(cx, cy, R, sweep);
+    ctx.shadowColor = `rgba(${C.amber},.9)`; ctx.shadowBlur = 10;
+    ctx.strokeStyle = `rgba(${C.amber},.85)`; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(sx, sy); ctx.stroke(); ctx.shadowBlur = 0;
+  }
+
+  // own ship
+  ctx.strokeStyle = C.ink1; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - 10, cy); ctx.lineTo(cx - 6, cy); ctx.moveTo(cx + 6, cy); ctx.lineTo(cx + 10, cy);
+  ctx.moveTo(cx, cy - 10); ctx.lineTo(cx, cy - 6); ctx.moveTo(cx, cy + 6); ctx.lineTo(cx, cy + 10); ctx.stroke();
+  ctx.fillStyle = C.ink1; ctx.beginPath(); ctx.arc(cx, cy, 1.6, 0, Math.PI * 2); ctx.fill();
+  ctx.font = `600 10px ${MONO}`; ctx.fillStyle = `rgba(${C.amber},.8)`; ctx.fillText("YOU", cx + 9, cy + 18);
+
+  // contacts: pass 1 positions + symbols
+  for (const b of blips.values()) b.x = null;
+  const list = visible();
+  const crowded = list.length > 14;
+  const drawn = [];
+  for (const d of list) {
+    const b = blips.get(d.id);
+    if (!b) continue;
+    b.r += (frac(distOf(d)) - b.r) * (still ? 1 : 0.08);   // glide to new distance
+    const a = (d.angle * Math.PI) / 180;
+    const [x, y] = polar(cx, cy, Math.max(24, b.r * R), a);   // keep clear of the YOU marker
+    b.x = x; b.y = y;
+    if (!acquired.has(d.id)) acquired.set(d.id, t);
+    const since = ((sweep - a) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    const glow = still ? 0.7 : Math.exp(-since * 1.4);    // lit right after the sweep passes
+    const fresh = Math.max(0.3, 1 - d.age / 30);          // fades if gone quiet
+    const st = strengthPct(d), s = 4.5 + 4 * st;
+    const col = KINDS[d.kind]?.c || KINDS.other.c;
+    const isNewDev = isNew(d), sel = d.id === selected, hov = d.id === hovered;
+
+    // sweep ping: a ring that expands as the beam moves past
+    if (!still && since < 0.9) {
+      ctx.strokeStyle = col; ctx.globalAlpha = (1 - since / 0.9) * 0.5 * fresh; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(x, y, s + 3 + since * 22, 0, Math.PI * 2); ctx.stroke();
+    }
+    // symbol: hollow when weak, filled as the signal gets strong
+    ctx.globalAlpha = fresh;
+    glyphPath(d.kind, x, y, s);
+    ctx.fillStyle = col; ctx.globalAlpha = fresh * (0.12 + 0.7 * st * (0.6 + 0.4 * glow));
+    if (SHAPES[d.kind] !== "cross" && SHAPES[d.kind]) ctx.fill();
+    ctx.globalAlpha = fresh * (0.55 + 0.45 * glow);
+    ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+    if (glow > 0.5) { ctx.shadowColor = col; ctx.shadowBlur = 8 * glow; }
+    ctx.stroke(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+
+    // events
+    if (d.follows_you) {                                 // possible tracker following you: red alert ring
+      const p = still ? 0.15 : (t % 1100) / 1100;
+      ctx.strokeStyle = `rgba(${C.red},${1 - p})`; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, s + 6 + p * 16, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (isNewDev) {                                      // new contact: cyan pulse
+      const p = still ? 0.15 : (t % 1400) / 1400;
+      ctx.strokeStyle = `rgba(${C.cyan},${0.9 * (1 - p)})`; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(x, y, s + 5 + p * 20, 0, Math.PI * 2); ctx.stroke();
+    }
+    const age = t - acquired.get(d.id);
+    if (!still && age < 1600) {                          // "contact acquired": brackets close in, then fade
+      const k = age / 1600, q = s + 6 + (1 - k) * 22, L = 6;
+      ctx.strokeStyle = `rgba(${C.cyan},${1 - k})`; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (const [ux, uy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        ctx.moveTo(x + ux * q, y + uy * (q - L)); ctx.lineTo(x + ux * q, y + uy * q); ctx.lineTo(x + ux * (q - L), y + uy * q);
+      }
+      ctx.stroke();
+    }
+    if (isTwin(d)) { ctx.setLineDash([3, 3]); ctx.strokeStyle = `rgba(${C.warn},.9)`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, s + 7, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+    if (isRef(d)) { ctx.strokeStyle = `rgba(${C.ok},.9)`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, s + 7, 0, Math.PI * 2); ctx.stroke(); }
+    if (sel) {                                           // lock-on: dashed range line + rotating reticle
+      ctx.setLineDash([3, 4]); ctx.strokeStyle = "rgba(242,235,223,.45)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]);
+      const q = s + 10, rot = still ? 0 : t / 1400, L = 6;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.strokeStyle = C.ink1; ctx.lineWidth = 1.6; ctx.beginPath();
+      for (const [ux, uy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        ctx.moveTo(ux * q, uy * (q - L)); ctx.lineTo(ux * q, uy * q); ctx.lineTo(ux * (q - L), uy * q);
+      }
+      ctx.stroke(); ctx.restore();
+    }
+    drawn.push({ d, x, y, s, col, isNewDev, sel, hov, glow });
+  }
+
+  // range labels on chips, above the rings and wedge
+  ctx.font = `600 10.5px ${MONO}`;
+  for (const m of RINGS) {
+    const r = frac(m) * R, lbl = `${m} M`, lw = ctx.measureText(lbl).width;
+    const ly = m === RINGS[RINGS.length - 1] ? cy - r + 6 : cy - r - 16;   // outer label sits inside the tick ring
+    ctx.fillStyle = "rgba(10,9,7,.85)"; ctx.fillRect(cx + 3, ly, lw + 8, 14);
+    ctx.fillStyle = `rgba(${C.amber},.8)`; ctx.fillText(lbl, cx + 7, ly + 11);
+  }
+
+  // pass 2: data tags (most important first so they get the best spots)
+  const rank = o => (o.sel ? 0 : o.hov ? 1 : o.d.follows_you ? 2 : o.isNewDev ? 3 : isTwin(o.d) || isRef(o.d) ? 4 : o.d.name ? 5 : 9);
+  const placed = drawn.map(o => ({ x: o.x - o.s - 3, y: o.y - o.s - 3, w: 2 * o.s + 6, h: 2 * o.s + 6 }));
+  placed.push({ x: cx - 14, y: cy - 14, w: 28, h: 34 });
+  placed.push(...overlayZones());
+  const maxTags = R < 170 ? 3 : 99;   // small scope: only the most important tags
+  let tagsShown = 0;
+  for (const m of RINGS) {                              // keep the range labels readable
+    const r = frac(m) * R, ly = m === RINGS[RINGS.length - 1] ? cy - r + 6 : cy - r - 16;
+    placed.push({ x: cx + 1, y: ly - 2, w: 44, h: 18 });
+  }
+  for (const o of drawn.sort((a, b) => rank(a) - rank(b))) {
+    const d = o.d, r = rank(o), id = trackOf(d.id);
+    const trackLabel = () => {                          // quiet contacts: just the track number
+      ctx.font = `500 10px ${MONO}`; ctx.fillStyle = `rgba(148,139,125,${0.55 + 0.45 * o.glow})`;
+      ctx.fillText(id, o.x + o.s + 5, o.y + 3.5);
+    };
+    if (r === 9 || (crowded && r >= 5) || tagsShown >= maxTags) { trackLabel(); continue; }
+    // every badge that applies, most important first; the tag edge takes the first one's colour
+    const badges = [
+      d.follows_you && { t: "FOLLOWING?", c: `rgb(${C.red})` },
+      isTwin(d) && { t: "TWIN?", c: `rgb(${C.warn})` },
+      isRef(d) && { t: "IN HAND", c: `rgb(${C.ok})` },
+      o.isNewDev && { t: "NEW", c: `rgb(${C.cyan})` },
+    ].filter(Boolean);
+    const edge = badges[0]?.c || o.col;
+    const name = (d.name || d.label || "").slice(0, 24);
+    const head = [{ t: id, f: `700 10.5px ${MONO}`, c: o.col }, ...badges.map(b => ({ ...b, f: `700 10.5px ${MONO}` }))];
+    const ok = dataTag(o.x, o.y, o.s, [
+      { parts: head, t: head.map(p => p.t).join("  "), f: `700 10.5px ${MONO}`, w: 6 * head.length },
+      { t: name, f: `600 12.5px ${SANS}`, c: C.ink1 },
+      { t: `${fmtDist(distOf(d)).toUpperCase()} · ${Math.round(d.rssi_smooth ?? d.rssi)} DBM`, f: `500 10.5px ${MONO}`, c: C.ink3 },
+    ], edge, placed, W, H);
+    if (ok) tagsShown++; else trackLabel();
+  }
+}
+function blipAt(mx, my) {
+  let best = null, bestD = 16;
+  for (const [id, b] of blips) {
+    if (b.x == null) continue;
+    const dd = Math.hypot(b.x - mx, b.y - my);
+    if (dd < bestD) { bestD = dd; best = id; }
+  }
+  return best;
+}
+canvas.addEventListener("mousemove", e => {
+  const r = canvas.getBoundingClientRect();
+  hovered = blipAt(e.clientX - r.left, e.clientY - r.top);
+  canvas.style.cursor = hovered ? "pointer" : "crosshair";
+});
+canvas.addEventListener("click", e => {
+  const r = canvas.getBoundingClientRect();
+  const id = blipAt(e.clientX - r.left, e.clientY - r.top);
+  if (id) select(id);
+});
+
+// ---------------------------------------------------------------- bezel: LEDs + telemetry
+const SPARK = 28, rate = { last: null, hist: [] };
+$("rv-spark").innerHTML = "<i></i>".repeat(SPARK);
+const pad2 = n => String(n).padStart(2, "0");
+const fmtClock = s => { s = Math.max(0, Math.floor(s || 0)); return `${pad2(Math.floor(s / 3600))}:${pad2(Math.floor(s / 60) % 60)}:${pad2(s % 60)}`; };
+let lastAdverts = 0;
+function updateBezel(snap) {
+  $("rv-f-t").textContent = fmtClock(snap.uptime);   // how long the scanner has been running (not this page)
+  if (snap.adverts > lastAdverts) {   // RX blinks on real received packets
+    const led = $("rv-led-rx"); led.classList.add("flash"); setTimeout(() => led.classList.remove("flash"), 90);
+  }
+  lastAdverts = snap.adverts;
+  const fresh = snap.devices.filter(isNew).length;
+  $("rv-f-n").textContent = snap.devices.length;
+  $("rv-f-tr").textContent = snap.devices.filter(d => d.kind === "tracker").length;
+  $("rv-f-new").textContent = markedAt ? fresh : "--";
+  $("rv-f-p").textContent = snap.adverts;
+  $("rv-led-new").classList.toggle("on", fresh > 0);
+  // corner readouts (only re-render the dot-matrix when the value changes)
+  const shown = visible();
+  const cnt = String(shown.length).padStart(2, "0");
+  const pitch = $("stage").clientHeight < 460 ? 4 : 6;   // smaller readouts on a short scope
+  if ($("rv-count").dataset.v !== cnt + pitch) { $("rv-count").dataset.v = cnt + pitch; $("rv-count").innerHTML = DM(cnt, { pitch, ghost: true }); }
+  const near = shown.reduce((a, d) => (!a || distOf(d) < distOf(a) ? d : a), null);
+  const nd = near ? fmtDist(distOf(near)).replace(" ", "") : "--";
+  if ($("rv-near").dataset.v !== nd + pitch) { $("rv-near").dataset.v = nd + pitch; $("rv-near").innerHTML = DM(nd, { pitch, ghost: true }); }
+  $("rv-near-n").textContent = near ? `${trackOf(near.id)} ${near.name || near.label}` : "--";
+}
+setInterval(() => {
+  if (!lastAdverts) return;
+  const per = rate.last == null || !linkUp ? 0 : Math.max(0, lastAdverts - rate.last);
+  rate.last = lastAdverts;
+  rate.hist.push(per); if (rate.hist.length > SPARK) rate.hist.shift();
+  const max = Math.max(8, ...rate.hist);
+  $("rv-spark").querySelectorAll("i").forEach((el, i) => {
+    const v = rate.hist[i - (SPARK - rate.hist.length)];
+    el.style.height = v == null ? "" : `${Math.max(8, Math.round(v / max * 100))}%`;
+    el.classList.toggle("on", v != null);
+  });
+  $("rv-f-r").innerHTML = `${per}<small>/s</small>`;
+}, 1000);
+
+// tool overlays (finder, sweep, map, calibrate) open over the two screens, inside the bezel
+const rvBody = document.querySelector(".rv-body");
+window.syncRadarGlass = () => {
+  if (document.body.classList.contains("guide-on")) return;
+  const r = rvBody.getBoundingClientRect(), st = document.documentElement.style;
+  st.setProperty("--glass-t", `${r.top}px`); st.setProperty("--glass-l", `${r.left}px`);
+  st.setProperty("--glass-r", `${innerWidth - r.right}px`); st.setProperty("--glass-b", `${innerHeight - r.bottom}px`);
+};
+new ResizeObserver(() => { syncRadarGlass(); resize(); }).observe($("stage"));
+
+// view switch: back to the guided hunt (same as the guide's own return key)
+const toGuide = () => $("g-return")?.click();
+$("rv-guide").addEventListener("click", toGuide);
+$("rv-guide").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toGuide(); } });
+
+$("legend").innerHTML = Object.entries(KINDS).map(([k, v]) => `<span>${glyphSVG(k, v.c)}${v.label}</span>`).join("");
+document.querySelectorAll("[data-ic]").forEach(b => b.insertAdjacentHTML("afterbegin", ic(b.dataset.ic)));
+$("hud-logo").innerHTML = ic("logo");
+document.title = APP.name; $("rv-wm").innerHTML = APP.mark;   // the name lives in icons.js (APP)
+$("rv-safe").insertAdjacentHTML("afterbegin", ic("lock"));
+resize();
+requestAnimationFrame(draw);
+connect();
+</script>
+<script src="/static/map.js"></script>
+<script src="/static/sweep.js"></script>
+<script src="/static/calib.js"></script>
+<script src="/static/guide.js"></script>
+</body>
+</html>

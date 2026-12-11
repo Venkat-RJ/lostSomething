@@ -1,0 +1,8 @@
+{
+ "sfx": [
+  {"name": "whoosh", "src": "assets/sfx/whoosh.mp3", "at": "reveal", "offset": -0.22, "dur": 0.57, "volume": 0.3},
+  {"name": "ping", "src": "assets/sfx/ping.mp3", "at": "spot", "offset": -0.1, "dur": 1.3, "volume": 0.5},
+  {"name": "impact", "src": "assets/sfx/impact.mp3", "at": "found", "offset": -0.04, "dur": 2.1, "volume": 0.16}
+ ],
+ "bgm": {"src": "assets/bgm/score.wav", "volume": 1}
+}

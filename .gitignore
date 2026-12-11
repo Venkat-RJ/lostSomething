@@ -1,0 +1,32 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.DS_Store
+*.log
+
+# scratch: raw recordings and working files
+.video/
+
+# film: media and build output stay on the author's machine. The stock footage and the
+# music are licensed for use in the film, not for handing on as files (sources are in
+# the CREDITS.md files, which are kept).
+film/assets/**
+!film/assets/**/
+!film/assets/**/CREDITS.md
+film/renders/
+film/snapshots/
+film/node_modules/
+film/.hyperframes/
+film/.media/
+film/.thumbnails/
+film/.waveform-cache/
+film/tools/words/
+film/audio_request.json
+film/transcript.json
+
+# docs: older clips and the full-size banner are not used by the README
+docs/demo*.mp4
+docs/launch.mp4
+docs/banner.png
+docs/film-poster.png

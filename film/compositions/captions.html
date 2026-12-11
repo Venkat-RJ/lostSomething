@@ -1,0 +1,233 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: "Inter", sans-serif; }
+    .cap { position: absolute; left: 0; right: 0; bottom: 100px; text-align: center; }
+    .cap-in { display: inline-block; padding: 8px 30px 12px; border-radius: 30px; color: #f2ebdf; font-weight: 800; font-size: 70px; line-height: 1.1; letter-spacing: -0.015em; white-space: nowrap;
+               background: rgba(10, 9, 7, 0.8); box-shadow: 0 0 34px 26px rgba(10, 9, 7, 0.8);
+               text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9); }
+    .cap .w { display: inline-block; }
+    .cap.pay .cap-in { color: #ff9d1c; text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9), 0 0 30px rgba(255, 157, 28, 0.45); }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
+    <div id="cap-00" class="clip cap" data-start="0.250" data-duration="0.600" data-track-index="0"><span id="cap-00-t" class="cap-in"><span id="cap-00-w0" class="w">This</span> <span id="cap-00-w1" class="w">morning,</span></span></div>
+    <div id="cap-01" class="clip cap" data-start="0.890" data-duration="2.050" data-track-index="0"><span id="cap-01-t" class="cap-in"><span id="cap-01-w0" class="w">I</span> <span id="cap-01-w1" class="w">lost</span> <span id="cap-01-w2" class="w">my</span> <span id="cap-01-w3" class="w">Google</span> <span id="cap-01-w4" class="w">Fitbit.</span></span></div>
+    <div id="cap-02" class="clip cap" data-start="3.208" data-duration="0.520" data-track-index="0"><span id="cap-02-t" class="cap-in"><span id="cap-02-w0" class="w">And</span> <span id="cap-02-w1" class="w">I</span> <span id="cap-02-w2" class="w">could</span> <span id="cap-02-w3" class="w">not</span></span></div>
+    <div id="cap-03" class="clip cap" data-start="3.768" data-duration="1.450" data-track-index="0"><span id="cap-03-t" class="cap-in"><span id="cap-03-w0" class="w">find</span> <span id="cap-03-w1" class="w">it</span> <span id="cap-03-w2" class="w">anywhere!</span></span></div>
+    <div id="cap-04" class="clip cap" data-start="5.356" data-duration="1.120" data-track-index="0"><span id="cap-04-t" class="cap-in"><span id="cap-04-w0" class="w">I</span> <span id="cap-04-w1" class="w">checked</span> <span id="cap-04-w2" class="w">the</span> <span id="cap-04-w3" class="w">couch.</span></span></div>
+    <div id="cap-05" class="clip cap" data-start="6.516" data-duration="1.000" data-track-index="0"><span id="cap-05-t" class="cap-in"><span id="cap-05-w0" class="w">The</span> <span id="cap-05-w1" class="w">wardrobe.</span></span></div>
+    <div id="cap-06" class="clip cap" data-start="7.556" data-duration="2.330" data-track-index="0"><span id="cap-06-t" class="cap-in"><span id="cap-06-w0" class="w">Every</span> <span id="cap-06-w1" class="w">single</span> <span id="cap-06-w2" class="w">bag</span> <span id="cap-06-w3" class="w">I</span> <span id="cap-06-w4" class="w">own.</span></span></div>
+    <div id="cap-07" class="clip cap" data-start="10.404" data-duration="0.940" data-track-index="0"><span id="cap-07-t" class="cap-in"><span id="cap-07-w0" class="w">Nothing!</span></span></div>
+    <div id="cap-08" class="clip cap" data-start="12.131" data-duration="2.050" data-track-index="0"><span id="cap-08-t" class="cap-in"><span id="cap-08-w0" class="w">But</span> <span id="cap-08-w1" class="w">here&#x27;s</span> <span id="cap-08-w2" class="w">the</span> <span id="cap-08-w3" class="w">fun</span> <span id="cap-08-w4" class="w">part.</span></span></div>
+    <div id="cap-09" class="clip cap" data-start="14.274" data-duration="1.480" data-track-index="0"><span id="cap-09-t" class="cap-in"><span id="cap-09-w0" class="w">It</span> <span id="cap-09-w1" class="w">never</span> <span id="cap-09-w2" class="w">left</span> <span id="cap-09-w3" class="w">the</span> <span id="cap-09-w4" class="w">house!</span></span></div>
+    <div id="cap-10" class="clip cap" data-start="15.794" data-duration="0.680" data-track-index="0"><span id="cap-10-t" class="cap-in"><span id="cap-10-w0" class="w">It</span> <span id="cap-10-w1" class="w">was</span> <span id="cap-10-w2" class="w">right</span> <span id="cap-10-w3" class="w">there,</span></span></div>
+    <div id="cap-11" class="clip cap" data-start="16.514" data-duration="1.240" data-track-index="0"><span id="cap-11-t" class="cap-in"><span id="cap-11-w0" class="w">shouting</span> <span id="cap-11-w1" class="w">on</span> <span id="cap-11-w2" class="w">Bluetooth</span></span></div>
+    <div id="cap-12" class="clip cap" data-start="17.794" data-duration="0.760" data-track-index="0"><span id="cap-12-t" class="cap-in"><span id="cap-12-w0" class="w">the</span> <span id="cap-12-w1" class="w">whole</span> <span id="cap-12-w2" class="w">time.</span></span></div>
+    <div id="cap-13" class="clip cap" data-start="18.594" data-duration="2.039" data-track-index="0"><span id="cap-13-t" class="cap-in"><span id="cap-13-w0" class="w">I</span> <span id="cap-13-w1" class="w">just</span> <span id="cap-13-w2" class="w">couldn&#x27;t</span> <span id="cap-13-w3" class="w">hear</span> <span id="cap-13-w4" class="w">it.</span></span></div>
+    <div id="cap-14" class="clip cap" data-start="20.673" data-duration="1.280" data-track-index="0"><span id="cap-14-t" class="cap-in"><span id="cap-14-w0" class="w">But</span> <span id="cap-14-w1" class="w">you</span> <span id="cap-14-w2" class="w">know</span> <span id="cap-14-w3" class="w">what</span> <span id="cap-14-w4" class="w">could?</span></span></div>
+    <div id="cap-15" class="clip cap" data-start="21.993" data-duration="1.160" data-track-index="0"><span id="cap-15-t" class="cap-in"><span id="cap-15-w0" class="w">My</span> <span id="cap-15-w1" class="w">Mac.</span></span></div>
+    <div id="cap-16" class="clip cap" data-start="23.902" data-duration="1.610" data-track-index="0"><span id="cap-16-t" class="cap-in"><span id="cap-16-w0" class="w">So</span> <span id="cap-16-w1" class="w">I</span> <span id="cap-16-w2" class="w">built</span> <span id="cap-16-w3" class="w">Lost</span> <span id="cap-16-w4" class="w">Something!</span></span></div>
+    <div id="cap-17" class="clip cap" data-start="25.552" data-duration="1.080" data-track-index="0"><span id="cap-17-t" class="cap-in"><span id="cap-17-w0" class="w">It</span> <span id="cap-17-w1" class="w">turns</span> <span id="cap-17-w2" class="w">your</span> <span id="cap-17-w3" class="w">Mac</span></span></div>
+    <div id="cap-18" class="clip cap" data-start="26.672" data-duration="0.840" data-track-index="0"><span id="cap-18-t" class="cap-in"><span id="cap-18-w0" class="w">into</span> <span id="cap-18-w1" class="w">a</span> <span id="cap-18-w2" class="w">radar</span> <span id="cap-18-w3" class="w">for</span></span></div>
+    <div id="cap-19" class="clip cap" data-start="27.552" data-duration="1.260" data-track-index="0"><span id="cap-19-t" class="cap-in"><span id="cap-19-w0" class="w">anything</span> <span id="cap-19-w1" class="w">Bluetooth.</span></span></div>
+    <div id="cap-20" class="clip cap" data-start="29.229" data-duration="1.320" data-track-index="0"><span id="cap-20-t" class="cap-in"><span id="cap-20-w0" class="w">I</span> <span id="cap-20-w1" class="w">told</span> <span id="cap-20-w2" class="w">it</span> <span id="cap-20-w3" class="w">what</span> <span id="cap-20-w4" class="w">I</span> <span id="cap-20-w5" class="w">lost,</span></span></div>
+    <div id="cap-21" class="clip cap" data-start="30.589" data-duration="0.600" data-track-index="0"><span id="cap-21-t" class="cap-in"><span id="cap-21-w0" class="w">switched</span> <span id="cap-21-w1" class="w">off</span> <span id="cap-21-w2" class="w">my</span></span></div>
+    <div id="cap-22" class="clip cap" data-start="31.229" data-duration="1.160" data-track-index="0"><span id="cap-22-t" class="cap-in"><span id="cap-22-w0" class="w">phone&#x27;s</span> <span id="cap-22-w1" class="w">Bluetooth,</span></span></div>
+    <div id="cap-23" class="clip cap" data-start="32.429" data-duration="0.840" data-track-index="0"><span id="cap-23-t" class="cap-in"><span id="cap-23-w0" class="w">and</span> <span id="cap-23-w1" class="w">boom!</span></span></div>
+    <div id="cap-24" class="clip cap" data-start="33.309" data-duration="1.550" data-track-index="0"><span id="cap-24-t" class="cap-in"><span id="cap-24-w0" class="w">There&#x27;s</span> <span id="cap-24-w1" class="w">my</span> <span id="cap-24-w2" class="w">Fitbit.</span></span></div>
+    <div id="cap-25" class="clip cap" data-start="35.076" data-duration="0.560" data-track-index="0"><span id="cap-25-t" class="cap-in"><span id="cap-25-w0" class="w">Then</span> <span id="cap-25-w1" class="w">I</span> <span id="cap-25-w2" class="w">just</span></span></div>
+    <div id="cap-26" class="clip cap" data-start="35.676" data-duration="1.240" data-track-index="0"><span id="cap-26-t" class="cap-in"><span id="cap-26-w0" class="w">followed</span> <span id="cap-26-w1" class="w">the</span> <span id="cap-26-w2" class="w">signal.</span></span></div>
+    <div id="cap-27" class="clip cap" data-start="36.956" data-duration="0.840" data-track-index="0"><span id="cap-27-t" class="cap-in"><span id="cap-27-w0" class="w">Warmer.</span></span></div>
+    <div id="cap-28" class="clip cap" data-start="37.836" data-duration="0.840" data-track-index="0"><span id="cap-28-t" class="cap-in"><span id="cap-28-w0" class="w">Warmer.</span></span></div>
+    <div id="cap-29" class="clip cap" data-start="38.716" data-duration="0.850" data-track-index="0"><span id="cap-29-t" class="cap-in"><span id="cap-29-w0" class="w">Hot!</span></span></div>
+    <div id="cap-30" class="clip cap pay" data-start="39.769" data-duration="1.107" data-track-index="0"><span id="cap-30-t" class="cap-in"><span id="cap-30-w0" class="w">Found</span> <span id="cap-30-w1" class="w">it!</span></span></div>
+    <div id="cap-31" class="clip cap" data-start="40.916" data-duration="0.840" data-track-index="0"><span id="cap-31-t" class="cap-in"><span id="cap-31-w0" class="w">Three</span> <span id="cap-31-w1" class="w">minutes,</span></span></div>
+    <div id="cap-32" class="clip cap" data-start="41.796" data-duration="1.450" data-track-index="0"><span id="cap-32-t" class="cap-in"><span id="cap-32-w0" class="w">start</span> <span id="cap-32-w1" class="w">to</span> <span id="cap-32-w2" class="w">finish.</span></span></div>
+    <div id="cap-33" class="clip cap" data-start="43.403" data-duration="1.840" data-track-index="0"><span id="cap-33-t" class="cap-in"><span id="cap-33-w0" class="w">And</span> <span id="cap-33-w1" class="w">it&#x27;s</span> <span id="cap-33-w2" class="w">not</span> <span id="cap-33-w3" class="w">just</span> <span id="cap-33-w4" class="w">Fitbits.</span></span></div>
+    <div id="cap-34" class="clip cap" data-start="45.283" data-duration="1.640" data-track-index="0"><span id="cap-34-t" class="cap-in"><span id="cap-34-w0" class="w">Earbuds,</span> <span id="cap-34-w1" class="w">phones,</span></span></div>
+    <div id="cap-35" class="clip cap" data-start="46.963" data-duration="1.560" data-track-index="0"><span id="cap-35-t" class="cap-in"><span id="cap-35-w0" class="w">watches,</span> <span id="cap-35-w1" class="w">trackers.</span></span></div>
+    <div id="cap-36" class="clip cap" data-start="48.563" data-duration="1.560" data-track-index="0"><span id="cap-36-t" class="cap-in"><span id="cap-36-w0" class="w">If</span> <span id="cap-36-w1" class="w">it</span> <span id="cap-36-w2" class="w">speaks</span> <span id="cap-36-w3" class="w">Bluetooth,</span></span></div>
+    <div id="cap-37" class="clip cap" data-start="50.163" data-duration="1.687" data-track-index="0"><span id="cap-37-t" class="cap-in"><span id="cap-37-w0" class="w">your</span> <span id="cap-37-w1" class="w">Mac</span> <span id="cap-37-w2" class="w">can</span> <span id="cap-37-w3" class="w">find</span> <span id="cap-37-w4" class="w">it.</span></span></div>
+    <div id="cap-38" class="clip cap" data-start="51.890" data-duration="0.730" data-track-index="0"><span id="cap-38-t" class="cap-in"><span id="cap-38-w0" class="w">So</span> <span id="cap-38-w1" class="w">next</span> <span id="cap-38-w2" class="w">time</span></span></div>
+    <div id="cap-39" class="clip cap" data-start="52.660" data-duration="1.320" data-track-index="0"><span id="cap-39-t" class="cap-in"><span id="cap-39-w0" class="w">something</span> <span id="cap-39-w1" class="w">goes</span> <span id="cap-39-w2" class="w">missing,</span></span></div>
+    <div id="cap-40" class="clip cap" data-start="54.020" data-duration="1.577" data-track-index="0"><span id="cap-40-t" class="cap-in"><span id="cap-40-w0" class="w">you</span> <span id="cap-40-w1" class="w">know</span> <span id="cap-40-w2" class="w">what</span> <span id="cap-40-w3" class="w">to</span> <span id="cap-40-w4" class="w">do.</span></span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#cap-00-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 0.250);
+    tl.fromTo("#cap-00-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 0.580);
+    tl.to("#cap-00-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 0.730);
+    tl.fromTo("#cap-01-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 0.890);
+    tl.fromTo("#cap-01-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 1.060);
+    tl.fromTo("#cap-01-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 1.300);
+    tl.fromTo("#cap-01-w3", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 1.460);
+    tl.fromTo("#cap-01-w4", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 1.860);
+    tl.to("#cap-01-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 2.820);
+    tl.fromTo("#cap-02-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 3.208);
+    tl.fromTo("#cap-02-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 3.378);
+    tl.fromTo("#cap-02-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 3.458);
+    tl.fromTo("#cap-02-w3", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 3.468);
+    tl.to("#cap-02-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 3.608);
+    tl.fromTo("#cap-03-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 3.768);
+    tl.fromTo("#cap-03-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 3.938);
+    tl.fromTo("#cap-03-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 4.098);
+    tl.to("#cap-03-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 5.098);
+    tl.fromTo("#cap-04-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 5.356);
+    tl.fromTo("#cap-04-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 5.486);
+    tl.fromTo("#cap-04-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 5.886);
+    tl.fromTo("#cap-04-w3", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 5.966);
+    tl.to("#cap-04-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 6.356);
+    tl.fromTo("#cap-05-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 6.516);
+    tl.fromTo("#cap-05-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 6.686);
+    tl.to("#cap-05-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 7.396);
+    tl.fromTo("#cap-06-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 7.556);
+    tl.fromTo("#cap-06-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 8.046);
+    tl.fromTo("#cap-06-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 8.446);
+    tl.fromTo("#cap-06-w3", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 8.846);
+    tl.fromTo("#cap-06-w4", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 9.086);
+    tl.to("#cap-06-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 9.766);
+    tl.fromTo("#cap-07-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 10.404);
+    tl.to("#cap-07-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 11.224);
+    tl.fromTo("#cap-08-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 12.131);
+    tl.fromTo("#cap-08-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 12.381);
+    tl.fromTo("#cap-08-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 12.781);
+    tl.fromTo("#cap-08-w3", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 12.861);
+    tl.fromTo("#cap-08-w4", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 13.181);
+    tl.to("#cap-08-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 14.061);
+    tl.fromTo("#cap-09-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 14.274);
+    tl.fromTo("#cap-09-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 14.524);
+    tl.fromTo("#cap-09-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 14.764);
+    tl.fromTo("#cap-09-w3", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 15.164);
+    tl.fromTo("#cap-09-w4", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 15.244);
+    tl.to("#cap-09-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 15.634);
+    tl.fromTo("#cap-10-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 15.794);
+    tl.fromTo("#cap-10-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 15.964);
+    tl.fromTo("#cap-10-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 16.124);
+    tl.fromTo("#cap-10-w3", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 16.214);
+    tl.to("#cap-10-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 16.354);
+    tl.fromTo("#cap-11-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 16.514);
+    tl.fromTo("#cap-11-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 17.004);
+    tl.fromTo("#cap-11-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 17.164);
+    tl.to("#cap-11-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 17.634);
+    tl.fromTo("#cap-12-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 17.794);
+    tl.fromTo("#cap-12-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 17.964);
+    tl.fromTo("#cap-12-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 18.204);
+    tl.to("#cap-12-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 18.434);
+    tl.fromTo("#cap-13-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 18.594);
+    tl.fromTo("#cap-13-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 18.764);
+    tl.fromTo("#cap-13-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 19.004);
+    tl.fromTo("#cap-13-w3", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 19.324);
+    tl.fromTo("#cap-13-w4", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 19.644);
+    tl.to("#cap-13-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 20.513);
+    tl.fromTo("#cap-14-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 20.673);
+    tl.fromTo("#cap-14-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 20.803);
+    tl.fromTo("#cap-14-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 20.963);
+    tl.fromTo("#cap-14-w3", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 21.123);
+    tl.fromTo("#cap-14-w4", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 21.363);
+    tl.to("#cap-14-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 21.833);
+    tl.fromTo("#cap-15-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 21.993);
+    tl.fromTo("#cap-15-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 22.323);
+    tl.to("#cap-15-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 23.033);
+    tl.fromTo("#cap-16-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 23.902);
+    tl.fromTo("#cap-16-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 24.042);
+    tl.fromTo("#cap-16-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 24.202);
+    tl.fromTo("#cap-16-w3", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 24.522);
+    tl.fromTo("#cap-16-w4", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 25.002);
+    tl.to("#cap-16-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 25.392);
+    tl.fromTo("#cap-17-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 25.552);
+    tl.fromTo("#cap-17-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 25.802);
+    tl.fromTo("#cap-17-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 26.122);
+    tl.fromTo("#cap-17-w3", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 26.282);
+    tl.to("#cap-17-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 26.512);
+    tl.fromTo("#cap-18-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 26.672);
+    tl.fromTo("#cap-18-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 26.842);
+    tl.fromTo("#cap-18-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 26.922);
+    tl.fromTo("#cap-18-w3", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 27.252);
+    tl.to("#cap-18-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 27.392);
+    tl.fromTo("#cap-19-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 27.552);
+    tl.fromTo("#cap-19-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 27.962);
+    tl.to("#cap-19-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 28.692);
+    tl.fromTo("#cap-20-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 29.229);
+    tl.fromTo("#cap-20-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 29.399);
+    tl.fromTo("#cap-20-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 29.639);
+    tl.fromTo("#cap-20-w3", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 29.799);
+    tl.fromTo("#cap-20-w4", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 29.959);
+    tl.fromTo("#cap-20-w5", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 30.119);
+    tl.to("#cap-20-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 30.429);
+    tl.fromTo("#cap-21-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 30.589);
+    tl.fromTo("#cap-21-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 30.929);
+    tl.fromTo("#cap-21-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 30.929);
+    tl.to("#cap-21-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 31.069);
+    tl.fromTo("#cap-22-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 31.229);
+    tl.fromTo("#cap-22-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 31.719);
+    tl.to("#cap-22-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 32.269);
+    tl.fromTo("#cap-23-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 32.429);
+    tl.fromTo("#cap-23-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 32.679);
+    tl.to("#cap-23-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 33.149);
+    tl.fromTo("#cap-24-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 33.309);
+    tl.fromTo("#cap-24-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 33.719);
+    tl.fromTo("#cap-24-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 33.879);
+    tl.to("#cap-24-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 34.739);
+    tl.fromTo("#cap-25-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 35.076);
+    tl.fromTo("#cap-25-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 35.286);
+    tl.fromTo("#cap-25-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 35.376);
+    tl.to("#cap-25-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 35.516);
+    tl.fromTo("#cap-26-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 35.676);
+    tl.fromTo("#cap-26-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 36.086);
+    tl.fromTo("#cap-26-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 36.246);
+    tl.to("#cap-26-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 36.796);
+    tl.fromTo("#cap-27-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 36.956);
+    tl.to("#cap-27-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 37.676);
+    tl.fromTo("#cap-28-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 37.836);
+    tl.to("#cap-28-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 38.556);
+    tl.fromTo("#cap-29-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 38.716);
+    tl.to("#cap-29-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 39.446);
+    tl.fromTo("#cap-30-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 39.769);
+    tl.fromTo("#cap-30-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 40.239);
+    tl.to("#cap-30-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 40.756);
+    tl.fromTo("#cap-31-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 40.916);
+    tl.fromTo("#cap-31-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 41.246);
+    tl.to("#cap-31-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 41.636);
+    tl.fromTo("#cap-32-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 41.796);
+    tl.fromTo("#cap-32-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 42.206);
+    tl.fromTo("#cap-32-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 42.446);
+    tl.to("#cap-32-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 43.126);
+    tl.fromTo("#cap-33-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 43.403);
+    tl.fromTo("#cap-33-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 43.533);
+    tl.fromTo("#cap-33-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 43.853);
+    tl.fromTo("#cap-33-w3", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 44.013);
+    tl.fromTo("#cap-33-w4", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 44.253);
+    tl.to("#cap-33-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 45.123);
+    tl.fromTo("#cap-34-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 45.283);
+    tl.fromTo("#cap-34-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 46.253);
+    tl.to("#cap-34-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 46.803);
+    tl.fromTo("#cap-35-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 46.963);
+    tl.fromTo("#cap-35-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 47.693);
+    tl.to("#cap-35-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 48.403);
+    tl.fromTo("#cap-36-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 48.563);
+    tl.fromTo("#cap-36-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 48.813);
+    tl.fromTo("#cap-36-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 48.973);
+    tl.fromTo("#cap-36-w3", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 49.373);
+    tl.to("#cap-36-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 50.003);
+    tl.fromTo("#cap-37-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 50.163);
+    tl.fromTo("#cap-37-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 50.413);
+    tl.fromTo("#cap-37-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 50.813);
+    tl.fromTo("#cap-37-w3", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 50.973);
+    tl.fromTo("#cap-37-w4", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 51.213);
+    tl.to("#cap-37-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 51.730);
+    tl.fromTo("#cap-38-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 51.890);
+    tl.fromTo("#cap-38-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 52.110);
+    tl.fromTo("#cap-38-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 52.360);
+    tl.to("#cap-38-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 52.500);
+    tl.fromTo("#cap-39-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 52.660);
+    tl.fromTo("#cap-39-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 53.070);
+    tl.fromTo("#cap-39-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 53.390);
+    tl.to("#cap-39-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 53.860);
+    tl.fromTo("#cap-40-t", { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, 54.020);
+    tl.fromTo("#cap-40-w1", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 54.270);
+    tl.fromTo("#cap-40-w2", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 54.430);
+    tl.fromTo("#cap-40-w3", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 54.670);
+    tl.fromTo("#cap-40-w4", { opacity: 0.36 }, { opacity: 1, duration: 0.12, ease: "power1.out" }, 54.830);
+    tl.to("#cap-40-t", { opacity: 0, duration: 0.12, ease: "power2.in" }, 55.477);
+    window.__timelines["captions"] = tl;
+  </script>
+</template>
