@@ -30,9 +30,8 @@
   <sub>▶ <a href="https://venkat-rj.github.io/lostSomething/#film">Watch the one-minute film</a> (with sound)</sub>
 </p>
 
-Earbuds behind the sofa, a fitness band in a coat pocket, a tracker tag in the
-wrong bag: if it still has battery and speaks Bluetooth, your Mac can hear it,
-and lostSomething walks you to it.
+It doesn't just list the devices around you. It shows how far yours is and
+guides you to it. Earbuds, watches, phones, trackers: Apple, Google, any brand.
 
 - **Free and open source** (MIT).
 - **Private.** It runs on your own computer. No account, nothing uploaded.
