@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lostSomething: locate any Bluetooth-enabled device with your Mac</title>
+<meta name="description" content="Earbuds behind the sofa, a fitness band in a coat pocket: if it still has battery and speaks Bluetooth, your Mac can hear it, and lostSomething walks you to it. Free, open source, runs locally.">
+<meta name="theme-color" content="#0a0907">
+<link rel="canonical" href="https://venkat-rj.github.io/lostSomething/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://venkat-rj.github.io/lostSomething/">
+<meta property="og:title" content="lostSomething">
+<meta property="og:description" content="Locate any Bluetooth-enabled device with your Mac. Free, open source, and nothing ever leaves your Mac.">
+<meta property="og:image" content="https://venkat-rj.github.io/lostSomething/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="lostSomething">
+<meta name="twitter:description" content="Locate any Bluetooth-enabled device with your Mac. Free, open source, and nothing ever leaves your Mac.">
+<meta name="twitter:image" content="https://venkat-rj.github.io/lostSomething/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff9d1c' stroke-width='1.8' stroke-linecap='round'%3E%3Crect width='24' height='24' rx='5' fill='%230a0907' stroke='none'/%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M12 12l5-5'/%3E%3Ccircle cx='15.4' cy='14.6' r='1.4' fill='%23ff9d1c' stroke='none'/%3E%3C/svg%3E">
+<style>
+  /* Same system as the app (static/guide.css): neutral warm inks for text, amber for the instrument's
+     own voice, cyan for signal, green for "all good". Sans for sentences, mono for readings. */
+  :root { --night: #0a0907; --night-2: #110f0b; --night-3: #1a160f; --rule: #34302a; --cream: #f2ebdf; --sand: #c4bbab; --dust: #948b7d;
+          --ember: #ff9d1c; --cyan: #3fd6ec; --ok: #9be36b;
+          --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+          --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; color: var(--sand); font: 17px/1.6 var(--sans);
+         background: radial-gradient(#ff9d1c0b 1px, transparent 1.3px) 0 0 / 7px 7px, radial-gradient(1200px 800px at 50% 0, #1a130a 0%, var(--night) 70%) no-repeat, var(--night); }
+  a { color: var(--cream); text-decoration-color: #ff9d1c99; text-underline-offset: 3px; }
+  a:hover { text-decoration-color: var(--ember); }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 4px; }
+  .wrap { width: min(1180px, 100% - 40px); margin-inline: auto; }
+  .skip { position: absolute; left: -999px; } .skip:focus { left: 12px; top: 12px; z-index: 9; background: var(--night-3); padding: 8px 12px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  code, pre, .mono { font-family: var(--mono); }
+
+  /* top plate */
+  header { position: sticky; top: 0; z-index: 5; background: #0a0907e6; backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+  .bar { display: flex; align-items: center; gap: 20px; height: 60px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ember); text-decoration: none; font: 600 17px var(--mono); }
+  .brand b { color: var(--cream); font-weight: 600; }
+  .plate { font: 700 11px var(--mono); letter-spacing: .12em; color: #1c1000; background: linear-gradient(180deg, #d9b06a, #b98a3e); padding: 4px 7px; border-radius: 4px; }
+  nav { margin-left: auto; display: flex; gap: 22px; font: 500 13px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  nav a { color: var(--dust); text-decoration: none; } nav a:hover { color: var(--cream); }
+  .key { display: inline-flex; align-items: center; gap: 9px; border-radius: 8px; padding: 14px 22px; font: 700 14px/1 var(--sans); letter-spacing: .07em; text-transform: uppercase; text-decoration: none; cursor: pointer; border: 0;
+         color: #1c1000; background: linear-gradient(180deg, #ffb444, var(--ember)); box-shadow: inset 0 1px 0 #ffd79a, 0 4px 0 #8f5300, 0 5px 0 #000, 0 0 34px -10px #ff9d1caa; transition: transform .08s, box-shadow .08s; }
+  .key:active { transform: translateY(3px); box-shadow: inset 0 1px 0 #ffd79a, 0 1px 0 #8f5300, 0 2px 0 #000; }
+  .key.dark { color: var(--cream); background: linear-gradient(180deg, #2a241a, #1b1710); box-shadow: inset 0 1px 0 #ffffff14, inset 0 0 0 1px #3a3327, 0 4px 0 #050403; }
+  .key.small { padding: 10px 14px; font-size: 12px; }
+
+  /* hero: the app's welcome screen */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 40px; align-items: center; padding: 64px 0 56px; }
+  .boot { font: 13px/1.8 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--dust); margin-bottom: 22px; white-space: nowrap; overflow: hidden; }
+  .boot .ok { color: var(--ok); } .boot .v { color: var(--cyan); }
+  h1 { margin: 0 0 26px; }
+  .dm { display: block; height: auto; max-width: 100%; overflow: visible; filter: drop-shadow(0 0 7px #ff9d1c80); }
+  .dm circle { fill: var(--ember); }
+  .dm.a { width: 230px; margin-bottom: 22px; } .dm.b { width: 590px; }
+  .lede { font: 600 clamp(24px, 3.1vw, 34px)/1.25 var(--sans); color: var(--cream); letter-spacing: -.01em; margin: 0 0 14px; }
+  .sub { max-width: 34em; margin: 0 0 28px; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .cmd { display: inline-flex; align-items: center; gap: 12px; padding: 9px 9px 9px 16px; border-radius: 8px; font: 500 15px var(--mono); color: var(--cream);
+         background: linear-gradient(180deg, #221d15, #17130d); box-shadow: inset 0 0 0 1px #3a3327, 0 4px 0 #050403; }
+  .cmd i { font-style: normal; color: var(--ember); }
+  .copy { font: 600 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--sand); background: #0a0907; border: 1px solid #3a3327; border-radius: 6px; padding: 7px 9px; cursor: pointer; }
+  .copy:hover { color: var(--cream); border-color: var(--dust); }
+  .facts { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 28px 0 0; padding: 0; list-style: none; font: 500 13px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--sand); }
+  .facts li::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 9px; background: var(--ok); box-shadow: 0 0 8px var(--ok); vertical-align: 1px; }
+  .scope { margin: 0; }
+  .scope canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+  .scope figcaption { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font: 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dust); }
+
+  /* sections */
+  section { padding: 56px 0; border-top: 1px solid var(--rule); }
+  .eyebrow { font: 600 12px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ember); margin: 0 0 10px; }
+  h2 { font: 650 clamp(26px, 3.4vw, 36px)/1.15 var(--sans); color: var(--cream); letter-spacing: -.015em; margin: 0 0 12px; }
+  h3 { font: 650 18px/1.3 var(--sans); color: var(--cream); margin: 0 0 6px; }
+  .intro { max-width: 44em; margin: 0 0 30px; }
+  .bezel { border-radius: 14px; padding: 10px; background: linear-gradient(180deg, #221d16, #14110c); box-shadow: inset 0 1px 0 #ffffff12, 0 0 0 1px #000, 0 24px 60px -30px #000; }
+  .bezel > video, .bezel > img { display: block; width: 100%; height: auto; border-radius: 7px; background: #000; }
+  figure { margin: 0; } figcaption { font-size: 14px; color: var(--dust); margin-top: 10px; }
+  .steps { list-style: none; counter-reset: s; margin: 0 0 34px; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .steps li { counter-increment: s; background: var(--night-2); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 16px 18px; font-size: 15px; line-height: 1.5; }
+  .steps li::before { content: "0" counter(s); display: block; font: 600 12px var(--mono); letter-spacing: .14em; color: var(--ember); margin-bottom: 10px; }
+  .steps b { display: block; color: var(--cream); font-size: 16px; margin-bottom: 4px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 34px; margin-top: 26px; font-size: 15.5px; }
+  .notes p { margin: 0; } .notes b { color: var(--cream); }
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .tool { background: var(--night-2); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 12px 18px; }
+  .tool img { display: block; width: 100%; height: auto; border-radius: 7px; margin-bottom: 14px; }
+  .tool h3, .tool p { padding: 0 8px; } .tool p { margin: 0; font-size: 15.5px; }
+  .tool.text { display: flex; flex-direction: column; justify-content: center; padding: 26px 22px; }
+  .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .lists ul { margin: 0; padding: 0; list-style: none; } .lists li { padding: 12px 0; border-bottom: 1px solid #34302a99; font-size: 15.5px; }
+  .lists li b { color: var(--cream); }
+  pre { margin: 0; padding: 18px 20px; border-radius: 10px; background: #070605; border: 1px solid var(--rule); color: var(--cream); font-size: 15px; line-height: 1.7; overflow-x: auto; }
+  pre .c { color: var(--dust); } pre .p { color: var(--ember); user-select: none; }
+  .start { display: grid; grid-template-columns: 1.1fr .9fr; gap: 34px; align-items: start; }
+  .start ul { margin: 0; padding-left: 1.1em; font-size: 15.5px; } .start li { margin-bottom: 10px; } .start li b { color: var(--cream); }
+  footer { border-top: 1px solid var(--rule); padding: 30px 0 46px; font-size: 14px; color: var(--dust); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: space-between; }
+  footer p { margin: 0; max-width: 46em; }
+
+  @media (max-width: 940px) {
+    nav a:not(.key) { display: none; }
+    .hero { grid-template-columns: 1fr; padding-top: 40px; } .scope { max-width: 420px; margin-inline: auto; width: 100%; }
+    .steps { grid-template-columns: 1fr 1fr; } .two, .tools, .lists, .start, .notes { grid-template-columns: 1fr; }
+    .boot { font-size: 11px; }
+  }
+  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } body { font-size: 16px; } .plate { display: none; } section { padding: 44px 0; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5" opacity=".5"/><path d="M12 3v2.2M21 12h-2.2M12 21v-2.2M3 12h2.2" opacity=".7"/><path d="M12 12l5.8-5.8"/><circle cx="15.6" cy="14.8" r="1.5" fill="currentColor" stroke="none"/></svg><span><b>lost</b>Something</span></a><span class="plate">LS-1</span>
+    <nav aria-label="Sections">
+      <a href="#film">Film</a><a href="#how">How it works</a><a href="#tools">Tools</a><a href="#privacy">Privacy</a><a href="#start">Quick start</a>
+      <a class="key dark small" href="https://github.com/Venkat-RJ/lostSomething">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap hero" id="top">
+    <div>
+      <div class="boot" aria-hidden="true">
+        <div>&gt; LS-1 direction finder ............. <span class="v">v0.1</span></div>
+        <div>&gt; Radio 2.4 GHz ..................... <span class="ok">OK</span></div>
+        <div>&gt; Listening ch 37/38/39 ............. <span class="ok">OK</span></div>
+        <div>&gt; Contacts in range ................. <span class="v">7 devices</span></div>
+      </div>
+      <h1><span class="sr">Lost something?</span><svg class="dm a" viewBox="0 0 230 70" width="230" height="70" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="4.2"/><circle cx="5" cy="15" r="4.2"/><circle cx="5" cy="25" r="4.2"/><circle cx="5" cy="35" r="4.2"/><circle cx="5" cy="45" r="4.2"/><circle cx="5" cy="55" r="4.2"/><circle cx="5" cy="65" r="4.2"/><circle cx="15" cy="65" r="4.2"/><circle cx="25" cy="65" r="4.2"/><circle cx="35" cy="65" r="4.2"/><circle cx="45" cy="65" r="4.2"/><circle cx="75" cy="5" r="4.2"/><circle cx="85" cy="5" r="4.2"/><circle cx="95" cy="5" r="4.2"/><circle cx="65" cy="15" r="4.2"/><circle cx="105" cy="15" r="4.2"/><circle cx="65" cy="25" r="4.2"/><circle cx="105" cy="25" r="4.2"/><circle cx="65" cy="35" r="4.2"/><circle cx="105" cy="35" r="4.2"/><circle cx="65" cy="45" r="4.2"/><circle cx="105" cy="45" r="4.2"/><circle cx="65" cy="55" r="4.2"/><circle cx="105" cy="55" r="4.2"/><circle cx="75" cy="65" r="4.2"/><circle cx="85" cy="65" r="4.2"/><circle cx="95" cy="65" r="4.2"/><circle cx="135" cy="5" r="4.2"/><circle cx="145" cy="5" r="4.2"/><circle cx="155" cy="5" r="4.2"/><circle cx="165" cy="5" r="4.2"/><circle cx="125" cy="15" r="4.2"/><circle cx="125" cy="25" r="4.2"/><circle cx="135" cy="35" r="4.2"/><circle cx="145" cy="35" r="4.2"/><circle cx="155" cy="35" r="4.2"/><circle cx="165" cy="45" r="4.2"/><circle cx="165" cy="55" r="4.2"/><circle cx="125" cy="65" r="4.2"/><circle cx="135" cy="65" r="4.2"/><circle cx="145" cy="65" r="4.2"/><circle cx="155" cy="65" r="4.2"/><circle cx="185" cy="5" r="4.2"/><circle cx="195" cy="5" r="4.2"/><circle cx="205" cy="5" r="4.2"/><circle cx="215" cy="5" r="4.2"/><circle cx="225" cy="5" r="4.2"/><circle cx="205" cy="15" r="4.2"/><circle cx="205" cy="25" r="4.2"/><circle cx="205" cy="35" r="4.2"/><circle cx="205" cy="45" r="4.2"/><circle cx="205" cy="55" r="4.2"/><circle cx="205" cy="65" r="4.2"/></svg><svg class="dm b" viewBox="0 0 570 70" width="570" height="70" aria-hidden="true" focusable="false"><circle cx="15" cy="5" r="4.2"/><circle cx="25" cy="5" r="4.2"/><circle cx="35" cy="5" r="4.2"/><circle cx="45" cy="5" r="4.2"/><circle cx="5" cy="15" r="4.2"/><circle cx="5" cy="25" r="4.2"/><circle cx="15" cy="35" r="4.2"/><circle cx="25" cy="35" r="4.2"/><circle cx="35" cy="35" r="4.2"/><circle cx="45" cy="45" r="4.2"/><circle cx="45" cy="55" r="4.2"/><circle cx="5" cy="65" r="4.2"/><circle cx="15" cy="65" r="4.2"/><circle cx="25" cy="65" r="4.2"/><circle cx="35" cy="65" r="4.2"/><circle cx="75" cy="5" r="4.2"/><circle cx="85" cy="5" r="4.2"/><circle cx="95" cy="5" r="4.2"/><circle cx="65" cy="15" r="4.2"/><circle cx="105" cy="15" r="4.2"/><circle cx="65" cy="25" r="4.2"/><circle cx="105" cy="25" r="4.2"/><circle cx="65" cy="35" r="4.2"/><circle cx="105" cy="35" r="4.2"/><circle cx="65" cy="45" r="4.2"/><circle cx="105" cy="45" r="4.2"/><circle cx="65" cy="55" r="4.2"/><circle cx="105" cy="55" r="4.2"/><circle cx="75" cy="65" r="4.2"/><circle cx="85" cy="65" r="4.2"/><circle cx="95" cy="65" r="4.2"/><circle cx="125" cy="5" r="4.2"/><circle cx="165" cy="5" r="4.2"/><circle cx="125" cy="15" r="4.2"/><circle cx="135" cy="15" r="4.2"/><circle cx="155" cy="15" r="4.2"/><circle cx="165" cy="15" r="4.2"/><circle cx="125" cy="25" r="4.2"/><circle cx="145" cy="25" r="4.2"/><circle cx="165" cy="25" r="4.2"/><circle cx="125" cy="35" r="4.2"/><circle cx="145" cy="35" r="4.2"/><circle cx="165" cy="35" r="4.2"/><circle cx="125" cy="45" r="4.2"/><circle cx="165" cy="45" r="4.2"/><circle cx="125" cy="55" r="4.2"/><circle cx="165" cy="55" r="4.2"/><circle cx="125" cy="65" r="4.2"/><circle cx="165" cy="65" r="4.2"/><circle cx="185" cy="5" r="4.2"/><circle cx="195" cy="5" r="4.2"/><circle cx="205" cy="5" r="4.2"/><circle cx="215" cy="5" r="4.2"/><circle cx="225" cy="5" r="4.2"/><circle cx="185" cy="15" r="4.2"/><circle cx="185" cy="25" r="4.2"/><circle cx="185" cy="35" r="4.2"/><circle cx="195" cy="35" r="4.2"/><circle cx="205" cy="35" r="4.2"/><circle cx="215" cy="35" r="4.2"/><circle cx="185" cy="45" r="4.2"/><circle cx="185" cy="55" r="4.2"/><circle cx="185" cy="65" r="4.2"/><circle cx="195" cy="65" r="4.2"/><circle cx="205" cy="65" r="4.2"/><circle cx="215" cy="65" r="4.2"/><circle cx="225" cy="65" r="4.2"/><circle cx="245" cy="5" r="4.2"/><circle cx="255" cy="5" r="4.2"/><circle cx="265" cy="5" r="4.2"/><circle cx="275" cy="5" r="4.2"/><circle cx="285" cy="5" r="4.2"/><circle cx="265" cy="15" r="4.2"/><circle cx="265" cy="25" r="4.2"/><circle cx="265" cy="35" r="4.2"/><circle cx="265" cy="45" r="4.2"/><circle cx="265" cy="55" r="4.2"/><circle cx="265" cy="65" r="4.2"/><circle cx="305" cy="5" r="4.2"/><circle cx="345" cy="5" r="4.2"/><circle cx="305" cy="15" r="4.2"/><circle cx="345" cy="15" r="4.2"/><circle cx="305" cy="25" r="4.2"/><circle cx="345" cy="25" r="4.2"/><circle cx="305" cy="35" r="4.2"/><circle cx="315" cy="35" r="4.2"/><circle cx="325" cy="35" r="4.2"/><circle cx="335" cy="35" r="4.2"/><circle cx="345" cy="35" r="4.2"/><circle cx="305" cy="45" r="4.2"/><circle cx="345" cy="45" r="4.2"/><circle cx="305" cy="55" r="4.2"/><circle cx="345" cy="55" r="4.2"/><circle cx="305" cy="65" r="4.2"/><circle cx="345" cy="65" r="4.2"/><circle cx="365" cy="5" r="4.2"/><circle cx="375" cy="5" r="4.2"/><circle cx="385" cy="5" r="4.2"/><circle cx="375" cy="15" r="4.2"/><circle cx="375" cy="25" r="4.2"/><circle cx="375" cy="35" r="4.2"/><circle cx="375" cy="45" r="4.2"/><circle cx="375" cy="55" r="4.2"/><circle cx="365" cy="65" r="4.2"/><circle cx="375" cy="65" r="4.2"/><circle cx="385" cy="65" r="4.2"/><circle cx="405" cy="5" r="4.2"/><circle cx="445" cy="5" r="4.2"/><circle cx="405" cy="15" r="4.2"/><circle cx="445" cy="15" r="4.2"/><circle cx="405" cy="25" r="4.2"/><circle cx="415" cy="25" r="4.2"/><circle cx="445" cy="25" r="4.2"/><circle cx="405" cy="35" r="4.2"/><circle cx="425" cy="35" r="4.2"/><circle cx="445" cy="35" r="4.2"/><circle cx="405" cy="45" r="4.2"/><circle cx="435" cy="45" r="4.2"/><circle cx="445" cy="45" r="4.2"/><circle cx="405" cy="55" r="4.2"/><circle cx="445" cy="55" r="4.2"/><circle cx="405" cy="65" r="4.2"/><circle cx="445" cy="65" r="4.2"/><circle cx="475" cy="5" r="4.2"/><circle cx="485" cy="5" r="4.2"/><circle cx="495" cy="5" r="4.2"/><circle cx="465" cy="15" r="4.2"/><circle cx="505" cy="15" r="4.2"/><circle cx="465" cy="25" r="4.2"/><circle cx="465" cy="35" r="4.2"/><circle cx="485" cy="35" r="4.2"/><circle cx="495" cy="35" r="4.2"/><circle cx="505" cy="35" r="4.2"/><circle cx="465" cy="45" r="4.2"/><circle cx="505" cy="45" r="4.2"/><circle cx="465" cy="55" r="4.2"/><circle cx="505" cy="55" r="4.2"/><circle cx="475" cy="65" r="4.2"/><circle cx="485" cy="65" r="4.2"/><circle cx="495" cy="65" r="4.2"/><circle cx="505" cy="65" r="4.2"/><circle cx="535" cy="5" r="4.2"/><circle cx="545" cy="5" r="4.2"/><circle cx="555" cy="5" r="4.2"/><circle cx="525" cy="15" r="4.2"/><circle cx="565" cy="15" r="4.2"/><circle cx="565" cy="25" r="4.2"/><circle cx="555" cy="35" r="4.2"/><circle cx="545" cy="45" r="4.2"/><circle cx="545" cy="65" r="4.2"/></svg></h1>
+      <p class="lede">Locate any Bluetooth&#8209;enabled device with your Mac.</p>
+      <p class="sub">Earbuds behind the sofa, a fitness band in a coat pocket, a tracker tag in the wrong bag: if it still has battery and speaks Bluetooth, your Mac can hear it, and lostSomething walks you to it.</p>
+      <div class="row">
+        <a class="key" href="#film">&#9654; Watch the film</a>
+        <a class="key dark" href="https://github.com/Venkat-RJ/lostSomething">Get it on GitHub</a>
+      </div>
+      <div class="row" style="margin-top: 18px">
+        <span class="cmd"><span><i>$</i> uv run radar.py</span><button class="copy" type="button" data-copy="uv run radar.py">Copy</button></span>
+      </div>
+      <ul class="facts"><li>Free</li><li>Open source · MIT</li><li>Nothing leaves your Mac</li></ul>
+    </div>
+    <figure class="scope">
+      <canvas id="scope" width="660" height="660" role="img" aria-label="A radar scope: a sweeping line lights up seven dots at different distances"></canvas>
+      <figcaption><span>Every dot is a device</span><span>Range 30 m</span></figcaption>
+    </figure>
+  </div>
+
+  <section id="film">
+    <div class="wrap">
+      <p class="eyebrow">The film · 68 seconds</p>
+      <h2>I lost my Fitbit. So I built this.</h2>
+      <p class="intro">A real hunt, start to finish: the band was found three minutes after pressing start. Sound on.</p>
+      <div class="bezel">
+        <video controls playsinline preload="metadata" poster="film-poster.webp" width="1920" height="1080">
+          <source src="launch-film.mp4" type="video/mp4">
+          <a href="launch-film.mp4">Download the film (MP4, 16 MB)</a>
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <p class="eyebrow">How it finds things</p>
+      <h2>One screen at a time, until you are standing on it.</h2>
+      <p class="intro">A device that has lost its phone starts calling out over Bluetooth. You cannot hear that. Your Mac can, and the guided hunt turns it into something you can follow.</p>
+      <ol class="steps">
+        <li><b>Say what you lost</b>Phone, watch or band, earbuds, tracker tag, or something else.</li>
+        <li><b>Let it listen</b>Twenty seconds to learn what is normally around you.</li>
+        <li><b>Wake it up</b>Turn Bluetooth off on your phone. The lost device starts calling out.</li>
+        <li><b>Pick the newcomer</b>Anything that appeared after step 2 is listed. Choose yours.</li>
+        <li><b>Walk</b>A hot/cold meter, a range ring and a beep that speeds up take you there.</li>
+      </ol>
+      <div class="two">
+        <figure><div class="bezel"><img src="guide-match.webp" width="2560" height="1600" loading="lazy" alt="The listening screen: a fitness band has shown up as a new contact, with a button that says That's it"></div><figcaption>Step 4: the lost band shows up as a newcomer.</figcaption></figure>
+        <figure><div class="bezel"><img src="hunt.webp" width="2560" height="1600" loading="lazy" alt="The hunt screen: a range ring, a distance of 7.6 metres, a signal reading and a cold-to-hot meter"></div><figcaption>Step 5: range ring, signal meter and a hot/cold trend as you walk.</figcaption></figure>
+      </div>
+      <div class="notes">
+        <p><b>Looking for a phone or tablet?</b> It is quicker. A phone broadcasts all the time, so steps 2 and 3 are skipped and you pick it from the phones in range.</p>
+        <p><b>Own a second one of the same model?</b> Put that "twin" on the keyboard when asked. It tells lostSomething exactly what to listen for.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tools">
+    <div class="wrap">
+      <p class="eyebrow">More tools</p>
+      <h2>For when the meter alone is not enough.</h2>
+      <div class="tools" style="margin-top: 26px">
+        <div class="tool"><img src="house-map.webp" width="2560" height="1600" loading="lazy" alt="A floor plan with four numbered readings and a glow over the living room"><h3>House map</h3><p>Draw your rooms, then click where you are standing in four to six spots. It shades the most likely place.</p></div>
+        <div class="tool"><img src="radar.webp" width="2560" height="1600" loading="lazy" alt="The radar view: twelve contacts around the centre, one tracker flagged as possibly following"><h3>Radar</h3><p>Every device in range at once, with a symbol per type. It also flags a tracker tag that has stayed near you for more than ten minutes.</p></div>
+        <div class="tool"><img src="calibrate.webp" width="2560" height="1600" loading="lazy" alt="The calibration screen: a drawing of a laptop and a device one metre apart"><h3>Calibrate</h3><p>With a twin: measure it at 1 m and at 3 m, and distances for that model become real metres instead of a rough guess.</p></div>
+        <div class="tool text"><h3>Which way?</h3><p>Hold the open laptop against your chest and turn on the spot in eight steps. Your body blocks Bluetooth from behind, so the signal peaks when you face the device. It is the trick amateur-radio fox hunters use.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap">
+      <p class="eyebrow">Honest by design</p>
+      <h2>What stays private, and what it cannot do.</h2>
+      <div class="lists" style="margin-top: 22px">
+        <ul aria-label="Privacy">
+          <li><b>Local only.</b> The server listens on 127.0.0.1, so it is reachable from this computer and nowhere else.</li>
+          <li><b>No account, nothing uploaded.</b> The page loads no fonts, scripts or images from the internet.</li>
+          <li><b>Other websites cannot read your scan.</b> Requests are refused unless they come from the page itself.</li>
+          <li><b>Nothing is written to disk by the server.</b> Calibration and your floor plan stay in your browser.</li>
+        </ul>
+        <ul aria-label="Limits">
+          <li><b>Distance is an estimate.</b> Walls, bodies and furniture change it. Treat "3 m" as "somewhere between 2 and 5 m".</li>
+          <li><b>One antenna cannot tell direction.</b> Use "Which way?" or simply walk and watch the meter.</li>
+          <li><b>A device must be broadcasting.</b> A flat battery or a device that is switched off cannot be found.</li>
+          <li><b>Apple devices:</b> try the Find My app first. It can make them play a sound.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="wrap">
+      <p class="eyebrow">Quick start</p>
+      <h2>One command. No build step.</h2>
+      <div class="start" style="margin-top: 22px">
+        <pre><code><span class="p">$ </span>git clone https://github.com/Venkat-RJ/lostSomething.git
+<span class="p">$ </span>cd lostSomething
+<span class="p">$ </span>uv run radar.py
+
+<span class="c"># no Bluetooth, or just curious? made-up devices:</span>
+<span class="p">$ </span>uv run radar.py --demo</code></pre>
+        <ul>
+          <li><b>You need</b> Python 3.9 or newer and a computer with Bluetooth. <a href="https://docs.astral.sh/uv/">uv</a> installs the two dependencies for you; plain pip works too.</li>
+          <li><b>macOS asks for permission the first time.</b> Allow Bluetooth for your terminal app in System Settings, then run it again.</li>
+          <li><b>Built and used on macOS with Chrome.</b> Linux, Windows, Safari and Firefox have not been tested yet; reports are welcome.</li>
+        </ul>
+      </div>
+      <div class="row" style="margin-top: 30px">
+        <a class="key" href="https://github.com/Venkat-RJ/lostSomething">Get it on GitHub</a>
+        <a class="key dark" href="https://github.com/Venkat-RJ/lostSomething#readme">Read the full guide</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>This is for finding your own things. Do not use it to follow or locate people.</p>
+    <p><a href="https://github.com/Venkat-RJ/lostSomething/blob/main/LICENSE">MIT licence</a> · <a href="https://github.com/Venkat-RJ/lostSomething">Source on GitHub</a> · The film's narration is a synthetic voice.</p>
+  </div>
+</footer>
+
+<script>
+  // Copy button
+  document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
+    const done = () => { b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1400); };
+    navigator.clipboard ? navigator.clipboard.writeText(b.dataset.copy).then(done, () => {}) : 0;
+  }));
+
+  // The app's scope (static/guide.js drawScope). The seven dots are invented: nobody's devices.
+  (() => {
+    const cv = document.getElementById("scope"); if (!cv || !cv.getContext) return;
+    const g = cv.getContext("2d"), AMB = "255,157,28", CYN = "63,214,236", S = 660, c = S / 2, R = S / 2 - 28;
+    const frac = d => Math.min(1, Math.log1p(d) / Math.log1p(30));
+    const DEV = [[35, 2.2, 5.5], [112, 6.5, 4.2], [163, 12, 3.6], [216, 1.2, 6.2], [251, 9, 4.0], [309, 4, 5.0], [344, 18, 3.4]];
+    const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = cv.height = S * dpr;
+    function draw(sec) {
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, S, S);
+      const bg = g.createRadialGradient(c, c, 0, c, c, R);
+      bg.addColorStop(0, `rgba(${AMB},.07)`); bg.addColorStop(1, `rgba(${AMB},.015)`);
+      g.fillStyle = bg; g.beginPath(); g.arc(c, c, R, 0, Math.PI * 2); g.fill();
+      for (let i = 0; i < 72; i++) {
+        const a = i / 72 * Math.PI * 2, major = i % 6 === 0, len = major ? 14 : 6;
+        g.strokeStyle = `rgba(${AMB},${major ? .55 : .25})`; g.lineWidth = major ? 2.2 : 1.5;
+        g.beginPath(); g.moveTo(c + Math.sin(a) * (R + 5), c - Math.cos(a) * (R + 5)); g.lineTo(c + Math.sin(a) * (R + 5 + len), c - Math.cos(a) * (R + 5 + len)); g.stroke();
+      }
+      g.strokeStyle = `rgba(${AMB},.45)`; g.lineWidth = 1.8; g.beginPath(); g.arc(c, c, R, 0, Math.PI * 2); g.stroke();
+      for (const m of [1, 3, 10]) { g.strokeStyle = `rgba(${AMB},.16)`; g.lineWidth = 1.5; g.beginPath(); g.arc(c, c, frac(m) * R, 0, Math.PI * 2); g.stroke(); }
+      g.setLineDash([3, 6]); g.strokeStyle = `rgba(${AMB},.12)`;
+      g.beginPath(); g.moveTo(c - R, c); g.lineTo(c + R, c); g.moveTo(c, c - R); g.lineTo(c, c + R); g.stroke(); g.setLineDash([]);
+      const sweep = (sec % 4) / 4 * Math.PI * 2, trail = 1.1;
+      if (g.createConicGradient) {
+        const cg = g.createConicGradient(sweep - Math.PI / 2 - trail, c, c);
+        cg.addColorStop(0, `rgba(${AMB},0)`); cg.addColorStop(trail / (Math.PI * 2), `rgba(${AMB},.22)`); cg.addColorStop(trail / (Math.PI * 2) + 0.0001, `rgba(${AMB},0)`);
+        g.fillStyle = cg; g.beginPath(); g.moveTo(c, c); g.arc(c, c, R, sweep - Math.PI / 2 - trail, sweep - Math.PI / 2); g.closePath(); g.fill();
+      }
+      g.strokeStyle = `rgba(${AMB},.8)`; g.lineWidth = 2.2; g.beginPath(); g.moveTo(c, c); g.lineTo(c + Math.sin(sweep) * R, c - Math.cos(sweep) * R); g.stroke();
+      for (const [deg, m, sz] of DEV) {
+        const a = deg * Math.PI / 180, r = frac(m) * R, since = ((sweep - a) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2), glow = Math.exp(-since * 1.4);
+        g.shadowBlur = 16 * glow; g.shadowColor = `rgba(${CYN},.9)`; g.fillStyle = `rgba(${CYN},${.3 + .7 * glow})`;
+        g.beginPath(); g.arc(c + Math.sin(a) * r, c - Math.cos(a) * r, sz, 0, Math.PI * 2); g.fill();
+      }
+      g.shadowBlur = 0; g.fillStyle = "#f2ebdf"; g.beginPath(); g.arc(c, c, 4, 0, Math.PI * 2); g.fill();
+      g.font = '500 15px ui-monospace, "SF Mono", Menlo, Consolas, monospace'; g.textBaseline = "middle";
+      for (const m of [1, 3, 10]) {                       // ring labels, on a patch of glass so they stay readable
+        const y = c - frac(m) * R, t = m + "M", w = g.measureText(t).width;
+        g.fillStyle = "rgba(10,9,7,.85)"; g.fillRect(c + 6, y - 10, w + 8, 20); g.fillStyle = `rgba(${AMB},.8)`; g.fillText(t, c + 10, y + 1);
+      }
+      g.fillStyle = `rgba(${AMB},.7)`; g.font = '500 12px ui-monospace, "SF Mono", Menlo, Consolas, monospace'; g.fillText("YOU", c + 10, c + 14);
+    }
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) { draw(1.3); return; }
+    let on = true;
+    new IntersectionObserver(e => { on = e[0].isIntersecting; if (on) requestAnimationFrame(tick); }).observe(cv);
+    function tick(ms) { if (!on || document.hidden) return; draw(ms / 1000 + 1.3); requestAnimationFrame(tick); }
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && on) requestAnimationFrame(tick); });
+    draw(1.3);
+  })();
+</script>
+</body>
+</html>

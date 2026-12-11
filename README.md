@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+  <a href="https://venkat-rj.github.io/lostSomething/"><b>Website</b></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-finds-things">How it works</a> ·
   <a href="#more-tools">Tools</a> ·
@@ -23,9 +24,9 @@
 </p>
 
 <p align="center">
-  <a href="docs/launch-film.mp4"><img src="docs/preview.webp" alt="The hunt: the range ring closes in, the meter goes from cold to hot, and the lost band is found" width="820"></a>
+  <a href="https://venkat-rj.github.io/lostSomething/#film"><img src="docs/preview.webp" alt="The hunt: the range ring closes in, the meter goes from cold to hot, and the lost band is found" width="820"></a>
   <br>
-  <sub>▶ <a href="docs/launch-film.mp4">Watch the one-minute film</a> (with sound)</sub>
+  <sub>▶ <a href="https://venkat-rj.github.io/lostSomething/#film">Watch the one-minute film</a> (with sound)</sub>
 </p>
 
 Earbuds behind the sofa, a fitness band in a coat pocket, a tracker tag in the
@@ -199,6 +200,7 @@ static/icons.js     icons, and the product name (APP)
 static/dotmatrix.js the dot-matrix display font
 static/guide.css    design tokens and the shared "instrument" look
 tests/test_radar.py server tests, including a live web-server test
+docs/index.html     the website (GitHub Pages serves docs/; one file, nothing loaded from elsewhere)
 docs/banner.html    source of the banner above (regenerate command inside)
 film/               source of the film (see film/README.md)
 ```
